@@ -1,0 +1,83 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TaskIsland.TranslateConfirmWindow"
+        Title="检测到英文界面"
+        Width="320"
+        CanResize="False"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        SystemDecorations="None"
+        BorderThickness="0"
+        SizeToContent="Height">
+
+    <!--
+        英文界面检测确认弹窗
+        · 屏幕右下角弹出
+        · 任务岛同款磨砂玻璃材质：Border.card + 透明背景 + 圆角
+        · 提供"翻译"与"忽略"两个操作按钮
+    -->
+
+    <Border x:Name="RootBorder"
+            Classes="card"
+            CornerRadius="16"
+            ClipToBounds="True"
+            Background="{DynamicResource GlassBackgroundBrush}"
+            BorderBrush="Transparent"
+            BorderThickness="0"
+            Padding="16"
+            Opacity="0">
+        <Border.Transitions>
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut"/>
+            </Transitions>
+        </Border.Transitions>
+
+        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*">
+            <!-- 标题 -->
+            <TextBlock Grid.Row="0"
+                       Grid.Column="0"
+                       Grid.ColumnSpan="2"
+                       Text="🌐 检测到英文界面"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="White"
+                       Margin="0,0,0,4"/>
+
+            <!-- 窗口标题样本（截断显示） -->
+            <TextBlock x:Name="WindowTitleText"
+                       Grid.Row="1"
+                       Grid.Column="0"
+                       Grid.ColumnSpan="2"
+                       Text="是否翻译当前界面？"
+                       FontSize="12"
+                       Foreground="#CCCCCC"
+                       TextWrapping="Wrap"
+                       MaxLines="2"
+                       TextTrimming="CharacterEllipsis"
+                       Margin="0,0,0,12"/>
+
+            <!-- 忽略按钮 -->
+            <Button Grid.Row="2"
+                    Grid.Column="0"
+                    Content="忽略"
+                    Classes="icon-btn"
+                    HorizontalAlignment="Stretch"
+                    Margin="0,0,6,0"
+                    Click="OnIgnore"/>
+
+            <!-- 翻译按钮 -->
+            <Button Grid.Row="2"
+                    Grid.Column="1"
+                    Content="翻译"
+                    Classes="accent-btn"
+                    HorizontalAlignment="Stretch"
+                    Margin="6,0,0,0"
+                    Click="OnTranslate"/>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,289 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:semi="clr-namespace:Semi.Avalonia;assembly=Semi.Avalonia"
+             x:Class="TaskIslandInstaller.App"
+             RequestedThemeVariant="Dark">
+
+    <!--
+        Task Island 安装向导全局样式（V52 高级商业化主题）
+        · 与主应用 Task Island 完全保持一致：深色玻璃磨砂 + 青色强调
+        · P1 美化升级：
+          - 玻璃材质改为深色基底（#111111），更通透更高级
+          - 按钮：圆角 12 + 品牌色 + 弹性缩放 + 渐变背景
+          - 进度条：青色渐变 + 发光
+          - 卡片：12px 圆角 + 半透明边框 + 柔和阴影
+          - 排版：标题 22px / 副标题 14px / 留白 24/16/8
+        · P0 Win10 兼容：降级阴影与渐变（PerformanceManager 同步）
+    -->
+
+    <Application.Resources>
+        <!-- ═══════════════ 玻璃态材质（V52 深色基底 + 曲线由 InstallerGlassController 实时调整） ═══════════════
+             · 原 V41：TintColor=#F5F5F5（白色磨砂）→ 在深色主题下发灰
+             · V52 升级：TintColor=#111111（深色磨砂）+ MaterialOpacity 0.25~0.85
+             · 视觉效果：保持透明度滑块 0.3~0.9 联动，0.3 几乎全透，0.9 强黑色磨砂
+        -->
+        <ExperimentalAcrylicMaterial x:Key="WindowAcrylicMaterial"
+                                     TintColor="#111111"
+                                     TintOpacity="0.30"
+                                     MaterialOpacity="0.40"
+                                     BackgroundSource="Digger"/>
+
+        <ExperimentalAcrylicMaterial x:Key="SidebarAcrylicMaterial"
+                                     TintColor="#111111"
+                                     TintOpacity="0.45"
+                                     MaterialOpacity="0.60"
+                                     BackgroundSource="Digger"/>
+
+        <!-- ═══════════════ 配色常量（与主应用一致） ═══════════════ -->
+        <Color x:Key="BackgroundColor">#000000</Color>
+        <Color x:Key="SidebarBackgroundColor">#14141A</Color>
+        <Color x:Key="CardBackgroundColor">#1C1C1E</Color>
+        <Color x:Key="InputBackgroundColor">#0A0A0F</Color>
+        <Color x:Key="ForegroundColor">#FFFFFF</Color>
+        <Color x:Key="SecondaryForegroundColor">#8E8E93</Color>
+        <Color x:Key="BodyColor">#CCCCCC</Color>
+        <Color x:Key="CaptionColor">#999999</Color>
+        <Color x:Key="AccentColor">#00D4FF</Color>
+        <Color x:Key="DangerColor">#FF5E5E</Color>
+        <Color x:Key="SuccessColor">#30D935</Color>
+        <Color x:Key="WarningColor">#FF9F0A</Color>
+
+        <!-- ═══════════════ 画刷（深色 + iOS 玻璃态白色基底） ═══════════════ -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#00D4FF"/>
+        <SolidColorBrush x:Key="AccentBrushAlpha20" Color="#2000D4FF"/>
+        <SolidColorBrush x:Key="AccentBrushAlpha28" Color="#2800D4FF"/>
+        <SolidColorBrush x:Key="AccentBrushAlpha40" Color="#4000D4FF"/>
+        <SolidColorBrush x:Key="AccentBrushAlpha66" Color="#6600D4FF"/>
+
+        <!-- 玻璃态内容背景画刷：透明度由 InstallerGlassController 实时更新（0.3→0.9）
+             V52：改为深色基底（#111111），不再发灰；alpha 范围 10~120 -->
+        <SolidColorBrush x:Key="GlassBackgroundBrush" Color="#1A111111"/>
+        <SolidColorBrush x:Key="GlassDarkerBrush" Color="#28111111"/>
+
+        <!-- V52：进度条渐变 + 发光画刷（与主应用保持一致） -->
+        <LinearGradientBrush x:Key="ProgressGradientBrush" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#00D4FF" Offset="0"/>
+            <GradientStop Color="#33D4FF" Offset="0.5"/>
+            <GradientStop Color="#00D4FF" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- V52：强调色变体 - 18%/30% 透明度，用于强调按钮的辅助状态 -->
+        <SolidColorBrush x:Key="AccentBrushAlpha18" Color="#1800D4FF"/>
+        <SolidColorBrush x:Key="AccentBrushAlpha30" Color="#3000D4FF"/>
+
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#000000"/>
+        <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#14141A"/>
+        <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1C1C1E"/>
+        <SolidColorBrush x:Key="CardDarkerBrush" Color="#2C2C2E"/>
+        <SolidColorBrush x:Key="InputBackgroundBrush" Color="#0A0A0F"/>
+        <SolidColorBrush x:Key="ForegroundBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#8E8E93"/>
+        <SolidColorBrush x:Key="BodyBrush" Color="#CCCCCC"/>
+        <SolidColorBrush x:Key="CaptionBrush" Color="#999999"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="Transparent"/>
+        <SolidColorBrush x:Key="HoverBrush" Color="#2C2C2E"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#FF5E5E"/>
+        <SolidColorBrush x:Key="WarningBrush" Color="#FF9F0A"/>
+        <SolidColorBrush x:Key="SuccessBrush" Color="#30D935"/>
+
+        <!-- ═══════════════ 圆角值（与主应用一致） ═══════════════ -->
+        <CornerRadius x:Key="WindowCornerRadius">20</CornerRadius>
+        <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
+        <CornerRadius x:Key="ButtonCornerRadius">10</CornerRadius>
+        <CornerRadius x:Key="InputCornerRadius">8</CornerRadius>
+
+        <!-- ═══════════════ 安装向导图标资源 ═══════════════ -->
+        <StreamGeometry x:Key="IconColorWheel">M15.536 11.293a1 1 0 0 0 0 1.414l2.376 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z M2.297 11.293a1 1 0 0 0 0 1.414l2.377 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414L6.088 8.916a1 1 0 0 0-1.414 0z M8.916 17.912a1 1 0 0 0 0 1.415l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.415l-2.377-2.376a1 1 0 0 0-1.414 0z M8.916 4.674a1 1 0 0 0 0 1.414l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z</StreamGeometry>
+        <StreamGeometry x:Key="IconAi">M12 18V5 M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4 M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5 M17.997 5.125a4 4 0 0 1 2.526 5.77 M18 18a4 4 0 0 0 2-7.464 M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517 M6 18a4 4 0 0 1-2-7.464 M6.003 5.125a4 4 0 0 0-2.526 5.77</StreamGeometry>
+        <StreamGeometry x:Key="IconStickyNote">M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z M15 3v5a1 1 0 0 0 1 1h5</StreamGeometry>
+        <StreamGeometry x:Key="IconShield">M12 20v2 M12 2v2 M17 20v2 M17 2v2 M2 12h2 M2 17h2 M2 7h2 M20 12h2 M20 17h2 M20 7h2 M7 20v2 M7 2v2 M4 4 H20 A2 2 0 0 1 22 6 V18 A2 2 0 0 1 20 20 H4 A2 2 0 0 1 2 18 V6 A2 2 0 0 1 4 4 Z M8 8 H16 A1 1 0 0 1 17 9 V15 A1 1 0 0 1 16 16 H8 A1 1 0 0 1 7 15 V9 A1 1 0 0 1 8 8 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconWarning">M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01</StreamGeometry>
+        <StreamGeometry x:Key="IconLoader">M12 2v4 M16.2 7.8 19.1 4.9 M18 12h4 M16.2 16.2 19.1 19.1 M12 18v4 M4.9 19.1 7.8 16.2 M2 12h4 M4.9 4.9 7.8 7.8</StreamGeometry>
+        <StreamGeometry x:Key="IconSend">M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z M21.854 2.147 10.914 13.086</StreamGeometry>
+        <StreamGeometry x:Key="IconCheck">M5 12 L10 17 L20 7</StreamGeometry>
+        <StreamGeometry x:Key="IconDesktop">M4 16 L20 16 M8 20 L16 20 M12 16 L12 20 M4 4 H20 A2 2 0 0 1 22 6 V14 A2 2 0 0 1 20 16 H4 A2 2 0 0 1 2 14 V6 A2 2 0 0 1 4 4 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconMic">M12 14 C14.2091 14 16 12.2091 16 10 V6 C16 3.79086 14.2091 2 12 2 C9.79086 2 8 3.79086 8 6 V10 C8 12.2091 9.79086 14 12 14 Z M4 10 V11 C4 15.4183 7.58172 19 12 19 C16.4183 19 20 15.4183 20 11 V10 M12 19 V22 M8 22 H16</StreamGeometry>
+        <StreamGeometry x:Key="IconMoon">M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z</StreamGeometry>
+        <StreamGeometry x:Key="IconSun">M12 1 V3 M12 21 V23 M4.22 4.22 L5.64 5.64 M18.36 18.36 L19.78 19.78 M1 12 H3 M21 12 H23 M4.22 19.78 L5.64 18.36 M18.36 5.64 L19.78 4.22 M12 17 A5 5 0 1 0 12 7 A5 5 0 0 0 12 17 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconPalette">M12 22 C17.5228 22 22 17.5228 22 12 C22 6.47715 17.5228 2 12 2 C6.47715 2 2 6.47715 2 12 C2 17.5228 6.47715 22 12 22 Z M12 16 C13.6569 16 15 14.2091 15 12 C15 9.79086 13.6569 8 12 8 C10.3431 8 9 9.79086 9 12 C9 14.2091 10.3431 16 12 16 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconSparkles">M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L2 12 L9.6 9.6 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconTranslate">M12 21 C16.9706 21 21 16.9706 21 12 C21 7.02944 16.9706 3 12 3 C7.02944 3 3 7.02944 3 12 C3 16.9706 7.02944 21 12 21 Z M2 12 L7 12 M16 8 L20 4 M20 4 L20 9 M20 4 L15 4 M14 14 C14 14 15.5 16 17 16 C18.5 16 20 14 20 14 M9 10 C9 10 9.5 8 11 8 C12.5 8 14 10 14 10 M9 16 L15 11</StreamGeometry>
+        <StreamGeometry x:Key="IconRocket">M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0 M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5</StreamGeometry>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <!-- V53 P0：移除 SemiTheme（需 Semi.Avalonia 3MB），改用 FluentTheme 即可 -->
+
+        <!-- ═══════════════ 字体规范（V52：与主应用一致的 13/16/22 层级） ═══════════════
+             · P1 美化：增大主标题到 22px（更醒目）
+             · 副标题 14px 半粗
+             · 正文 13px 浅灰
+             · 小字 11px 灰色
+             · 统一使用 Microsoft YaHei UI 优先
+        -->
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI Variable, Segoe UI, sans-serif"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource BodyBrush}"/>
+        </Style>
+
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="LetterSpacing" Value="0.3"/>
+        </Style>
+
+        <Style Selector="TextBlock.subtitle">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+        </Style>
+
+        <Style Selector="TextBlock.body">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Regular"/>
+            <Setter Property="Foreground" Value="{DynamicResource BodyBrush}"/>
+        </Style>
+
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Regular"/>
+            <Setter Property="Foreground" Value="{DynamicResource CaptionBrush}"/>
+        </Style>
+
+        <!-- ═══════════════ 按钮规范（V52：圆角 12 + 弹性缩放 + 渐变悬停） ═══════════════
+             · P1 美化：
+               - 圆角 10 → 12（更圆润）
+               - 默认 Padding 12,8 → 14,10（更舒适）
+               - 添加 Background/Foreground 颜色过渡
+               - 悬停放大 1.04，按下缩小 0.97（更 Q 弹）
+        -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI Variable, Segoe UI, sans-serif"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button:pointerover">
+            <Setter Property="RenderTransform" Value="scale(1.04)"/>
+        </Style>
+
+        <Style Selector="Button:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.97)"/>
+        </Style>
+
+        <Style Selector="Button /template/ Border">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- V52：主按钮（强调色）升级：更亮悬停 + 黑色文字 -->
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.primary:pointerover">
+            <Setter Property="Background" Value="#33D4FF"/>
+            <Setter Property="RenderTransform" Value="scale(1.05)"/>
+        </Style>
+        <Style Selector="Button.primary:pressed">
+            <Setter Property="Background" Value="#00B8E6"/>
+            <Setter Property="RenderTransform" Value="scale(0.97)"/>
+        </Style>
+
+        <!-- V52：次按钮：玻璃态深色背景 -->
+        <Style Selector="Button.secondary">
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+        </Style>
+        <Style Selector="Button.secondary:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+        </Style>
+
+        <!-- 卡片：V52 升级：12px 圆角 + 半透明边框 + 柔和阴影
+             · 原 V41：BorderBrush=Transparent
+             · V52：增加 #0FFFFFFF 1px 边框（深色卡片边缘微亮，视觉更高级）
+        -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderBrush" Value="#0FFFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+
+        <Style Selector="Panel">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Grid">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="StackPanel">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <Style Selector="Window">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI Variable, Segoe UI, sans-serif"/>
+        </Style>
+
+        <!-- V52 进度条升级：青色渐变 + 圆角 6
+             · 原 V41：单一青色
+             · V52：使用 ProgressGradientBrush（#00D4FF → #33D4FF → #00D4FF 渐变）
+             · 进度条高度建议 6px（通过控制 Height 实现）
+        -->
+        <Style Selector="ProgressBar">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ProgressGradientBrush}"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <Style Selector="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <Style Selector="Slider">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+
+        <Style Selector="ScrollBar">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="ScrollBar /template/ Thumb">
+            <Setter Property="Background" Value="#3C3C43"/>
+        </Style>
+    </Application.Styles>
+</Application>

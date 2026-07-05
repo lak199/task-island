@@ -1,0 +1,4 @@
+<Project>
+  <!-- 彻底覆盖 Avalonia 的遥测 Target，避免写入 buildtasks.log 时因权限/锁定导致 MSB4018 -->
+  <Target Name="AvaloniaStats" />
+</Project>

@@ -1,0 +1,204 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:TaskIsland"
+             x:Class="TaskIsland.TranslatorView"
+             x:DataType="vm:TranslatorViewModel"
+             Background="Transparent">
+
+    <!--
+        Aura 独立翻译工具主界面
+        · 顶部标题
+        · 设置选项区：源语言、目标语言、翻译引擎、自动翻译开关
+        · 操作区：整篇翻译按钮
+        · 结果展示区：双语对照列表
+        · 统一使用 Border.card 磨砂玻璃材质
+    -->
+    <Grid Margin="4,2,4,2">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>   <!-- 标题 -->
+            <RowDefinition Height="Auto"/>   <!-- 设置选项 -->
+            <RowDefinition Height="Auto"/>   <!-- 操作按钮 -->
+            <RowDefinition Height="*"/>      <!-- 结果列表 -->
+            <RowDefinition Height="Auto"/>   <!-- 状态栏 -->
+        </Grid.RowDefinitions>
+
+        <!-- ═══ 顶部标题 ═══ -->
+        <TextBlock Grid.Row="0"
+                   Text="Aura 翻译"
+                   Classes="title"
+                   FontSize="18"
+                   Foreground="White"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,10"/>
+
+        <!-- ═══ 设置选项区 ═══ -->
+        <Border Grid.Row="1"
+                Classes="card"
+                Padding="12"
+                Margin="0,0,0,8">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*">
+                <!-- 源语言 -->
+                <TextBlock Grid.Row="0"
+                           Grid.Column="0"
+                           Text="源语言"
+                           FontSize="12"
+                           Foreground="#8E8E93"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,6"/>
+                <ComboBox Grid.Row="0"
+                          Grid.Column="1"
+                          ItemsSource="{Binding SourceLangs}"
+                          SelectedItem="{Binding SourceLang}"
+                          HorizontalAlignment="Stretch"
+                          FontSize="12"
+                          Margin="0,0,0,6"/>
+
+                <!-- 目标语言 -->
+                <TextBlock Grid.Row="1"
+                           Grid.Column="0"
+                           Text="目标语言"
+                           FontSize="12"
+                           Foreground="#8E8E93"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,6"/>
+                <ComboBox Grid.Row="1"
+                          Grid.Column="1"
+                          ItemsSource="{Binding TargetLangs}"
+                          SelectedItem="{Binding TargetLang}"
+                          HorizontalAlignment="Stretch"
+                          FontSize="12"
+                          Margin="0,0,0,6"/>
+
+                <!-- 翻译引擎 -->
+                <TextBlock Grid.Row="2"
+                           Grid.Column="0"
+                           Text="翻译引擎"
+                           FontSize="12"
+                           Foreground="#8E8E93"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,6"/>
+                <ComboBox Grid.Row="2"
+                          Grid.Column="1"
+                          ItemsSource="{Binding Engines}"
+                          SelectedItem="{Binding Engine}"
+                          HorizontalAlignment="Stretch"
+                          FontSize="12"
+                          Margin="0,0,0,6"/>
+
+                <!-- 自动翻译开关 -->
+                <TextBlock Grid.Row="3"
+                           Grid.Column="0"
+                           Text="自动翻译"
+                           FontSize="12"
+                           Foreground="#8E8E93"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0"/>
+                <ToggleSwitch Grid.Row="3"
+                              Grid.Column="1"
+                              IsChecked="{Binding AutoTranslate}"
+                              HorizontalAlignment="Left"
+                              OnContent="开"
+                              OffContent="关"/>
+            </Grid>
+        </Border>
+
+        <!-- ═══ 操作区 ═══ -->
+        <Border Grid.Row="2"
+                Classes="card"
+                Padding="12"
+                Margin="0,0,0,8">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0"
+                           Text="捕获当前活动窗口并整篇翻译"
+                           FontSize="12"
+                           Foreground="#8E8E93"
+                           VerticalAlignment="Center"/>
+                <Button Grid.Column="1"
+                        Content="整篇翻译"
+                        Classes="accent-btn"
+                        Command="{Binding TranslateWholePageCommand}"
+                        Padding="18,8"
+                        FontSize="13"/>
+            </Grid>
+        </Border>
+
+        <!-- ═══ 双语对照结果区 ═══ -->
+        <Border Grid.Row="3"
+                Classes="card"
+                Padding="12"
+                Margin="0,0,0,8">
+            <Grid RowDefinitions="Auto,*">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                    <TextBlock Grid.Column="0"
+                               Text="双语对照"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}"/>
+                    <Button Grid.Column="1"
+                            Content="清空"
+                            Classes="icon-btn"
+                            Command="{Binding ClearCommand}"
+                            Padding="8,4"
+                            FontSize="11"/>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Results}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:TranslationItem">
+                                <Border Classes="card"
+                                        Background="{DynamicResource GlassDarkerBrush}"
+                                        Padding="10"
+                                        Margin="0,0,0,8">
+                                    <Grid RowDefinitions="Auto,Auto,Auto">
+                                        <!-- 原文 -->
+                                        <TextBlock Grid.Row="0"
+                                                   Text="{Binding English}"
+                                                   FontSize="13"
+                                                   Foreground="#8E8E93"
+                                                   TextWrapping="Wrap"/>
+
+                                        <!-- 分隔线 -->
+                                        <Border Grid.Row="1"
+                                                Height="1"
+                                                Background="{DynamicResource GlassBackgroundBrush}"
+                                                Margin="0,6,0,6"/>
+
+                                        <!-- 译文 -->
+                                        <TextBlock Grid.Row="2"
+                                                   Text="{Binding Chinese}"
+                                                   FontSize="13"
+                                                   Foreground="#FFFFFF"
+                                                   TextWrapping="Wrap"
+                                                   FontWeight="Medium"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- ═══ 底部状态栏 ═══ -->
+        <Border Grid.Row="4"
+                Classes="card"
+                Padding="10,6"
+                Background="{DynamicResource GlassDarkerBrush}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding Status}"
+                           FontSize="11"
+                           Foreground="#8E8E93"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="Aura 翻译 · 整篇翻译"
+                           FontSize="11"
+                           Foreground="#8E8E93"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

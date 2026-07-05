@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TaskIsland.DesktopWidgetWindow"
+        Title="小组件"
+        Width="180" Height="120"
+        MinWidth="140" MinHeight="90"
+        CanResize="True"
+        Topmost="False"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Focusable="False"
+        WindowStartupLocation="Manual"
+        Background="Transparent"
+        TransparencyLevelHint="AcrylicBlur"
+        TransparencyBackgroundFallback="Transparent"
+        SystemDecorations="None"
+        ExtendClientAreaToDecorationsHint="False"
+        BorderThickness="0">
+
+    <!--
+        V17 macOS 风格桌面小组件
+        · 固定在屏幕左侧，像桌面壁纸一样显示，不抢焦点
+        · Topmost=False：被其他应用窗口覆盖时自动隐藏到下方
+        · ShowActivated=False：不抢焦点，不打断用户当前操作
+        · 尺寸缩小为 180×120，更接近 macOS 小组件的紧凑风格
+    -->
+    <Border CornerRadius="16" ClipToBounds="True" Background="{DynamicResource GlassBackgroundBrush}" BorderThickness="0" BorderBrush="Transparent">
+        <Panel>
+            <Grid>
+                <!-- 关闭按钮：圆形 18x18，更小更精致 -->
+                <Button Content="✕"
+                        Width="18" Height="18"
+                        FontSize="9"
+                        Padding="0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,5,5,0"
+                        CornerRadius="9"
+                        Background="{DynamicResource GlassBackgroundBrush}"
+                        Foreground="#FFFFFFFF"
+                        Click="OnCloseClick"
+                        ZIndex="10"/>
+
+                <!-- 内容区域 -->
+                <ContentControl x:Name="WidgetContent"
+                                Background="Transparent"
+                                Margin="12,8,12,8"/>
+            </Grid>
+        </Panel>
+    </Border>
+</Window>

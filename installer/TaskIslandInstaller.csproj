@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>TaskIslandInstaller</RootNamespace>
+    <AssemblyName>TaskIslandInstaller</AssemblyName>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Win32Exe>true</Win32Exe>
+    <SelfContained>false</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- V53 P0：framework-dependent 目录发布（最终目标 < 15MB）
+         · 不内嵌 .NET 8 runtime（要求用户机器有 .NET 8 Desktop Runtime，Win 11 自带，Win 10 通过 RuntimeService 自动下载）
+         · 不打包成 single file（保留 DLL 列表，用户可看到依赖）
+         · 体积：~10MB 应用 + Avalonia 库 -->
+    <PublishSingleFile>false</PublishSingleFile>
+    <DebugType>none</DebugType>
+    <!-- V53 P0：禁用 Windows SDK 投影（23.73MB WinRT DLL），安装器不需要 WinRT API -->
+    <UseWindowsSdkProjection>false</UseWindowsSdkProjection>
+    <!-- V53 P0：禁用 Windows SDK 引用 -->
+    <WindowsSdkPackageVersion />
+    <!-- V54 P0：移除嵌入的调试符号，进一步压缩体积（DebugType=none 替代 embedded） -->
+    <DebugSymbols>false</DebugSymbols>
+    <CopyDebugSymbolFilesFromPackages>false</CopyDebugSymbolFilesFromPackages>
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0</FileVersion>
+    <AssemblyVersion>1.0.0</AssemblyVersion>
+    <Product>Task Island</Product>
+    <Company>Task Island Team</Company>
+    <Copyright>Copyright © 2026 Task Island Team</Copyright>
+    <ApplicationIcon>app-icon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.1.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.1.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="GenerateIcon\**" />
+    <AvaloniaResource Remove="GenerateIcon\**" />
+    <None Remove="GenerateIcon\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Helpers\InstallerIconGenerator.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\app-icon.svg" />
+    <None Remove="Assets\TaskIsland-Release.zip" />
+    <None Remove="Assets\EulaAndPrivacy.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="app-icon.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

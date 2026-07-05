@@ -1,0 +1,75 @@
+<local:InstallerPageBase xmlns="https://github.com/avaloniaui"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:local="clr-namespace:TaskIslandInstaller"
+                         x:Class="TaskIslandInstaller.RuntimePage">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="32,24">
+        <StackPanel Grid.Row="0" Spacing="10">
+            <!-- V52 P1：标题用全局 .title 样式 22px -->
+            <TextBlock Text="运行环境"
+                       Classes="title"/>
+            <TextBlock x:Name="StatusText"
+                       Text="正在检测 .NET 10 Desktop Runtime..."
+                       FontSize="14"
+                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="24" MaxWidth="400">
+            <!-- 状态图标 -->
+            <Border x:Name="StatusIconBorder"
+                    Width="80" Height="80" CornerRadius="24"
+                    Background="{DynamicResource CardDarkerBrush}">
+                <Path x:Name="StatusIcon"
+                      Width="40" Height="40"
+                      Stretch="Uniform"
+                      Fill="{DynamicResource AccentBrush}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"/>
+            </Border>
+
+            <!-- 进度条 -->
+            <StackPanel Spacing="10" Width="320">
+                <ProgressBar x:Name="RuntimeProgress"
+                             Height="8"
+                             Maximum="100"
+                             Value="0"
+                             Foreground="{DynamicResource AccentBrush}"
+                             Background="{DynamicResource HoverBrush}"
+                             CornerRadius="4"/>
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock x:Name="ProgressDetailText"
+                               Grid.Column="0"
+                               Text=""
+                               FontSize="12"
+                               Foreground="{DynamicResource CaptionBrush}"/>
+                    <TextBlock x:Name="PercentText"
+                               Grid.Column="1"
+                               Text="0%"
+                               FontSize="12"
+                               Foreground="{DynamicResource CaptionBrush}"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- 操作按钮 -->
+            <Button x:Name="ActionButton"
+                    Classes="primary"
+                    Content="重新检测"
+                    HorizontalAlignment="Center"
+                    IsVisible="False"
+                    Click="OnActionClick"/>
+
+            <!-- 说明文本 -->
+            <TextBlock x:Name="InfoText"
+                       Text="Task Island 需要 .NET 10 Desktop Runtime 才能正常运行。安装向导会自动检测并安装所需环境。"
+                       FontSize="12"
+                       Foreground="{DynamicResource CaptionBrush}"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="2"
+                   Text="安装过程中请勿关闭窗口"
+                   FontSize="11"
+                   Foreground="{DynamicResource CaptionBrush}"
+                   HorizontalAlignment="Center"/>
+    </Grid>
+</local:InstallerPageBase>

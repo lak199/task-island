@@ -1,0 +1,122 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TaskIsland.TranslationBubbleWindow"
+        Title="翻译"
+        Width="360"
+        CanResize="False"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        SystemDecorations="None"
+        BorderThickness="0"
+        SizeToContent="Height">
+
+    <!--
+        V42 翻译结果气泡
+        · 右下角弹出，磨砂玻璃材质
+        · 顶部原文（最多 3 行），底部译文
+        · loading spinner → 翻译结果
+        · 8 秒自动淡出，鼠标悬停暂停
+        · 点击展开全屏对照窗口
+    -->
+
+    <Border x:Name="RootBorder"
+            Classes="card"
+            CornerRadius="16"
+            ClipToBounds="True"
+            Background="{DynamicResource GlassBackgroundBrush}"
+            BorderBrush="Transparent"
+            BorderThickness="0"
+            Padding="16,14"
+            Opacity="0"
+            PointerEntered="OnPointerEnter"
+            PointerExited="OnPointerExit"
+            PointerPressed="OnBubbleClick">
+        <Border.Transitions>
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut"/>
+            </Transitions>
+        </Border.Transitions>
+
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*">
+
+            <!-- 标题行：图标 + 引擎 + 关闭 -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+                <Path Grid.Column="0"
+                      Width="14" Height="14"
+                      Data="M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2M12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4M11,7V9H13V7H11M11,11V17H13V11H11Z"
+                      Fill="{DynamicResource AccentBrush}"
+                      VerticalAlignment="Center"
+                      Margin="0,0,6,0"/>
+                <TextBlock Grid.Column="1"
+                           x:Name="EngineText"
+                           Text="翻译中…"
+                           FontSize="11"
+                           Foreground="#CCCCCC"
+                           VerticalAlignment="Center"/>
+                <Button Grid.Column="2"
+                        Classes="icon-btn"
+                        Width="22" Height="22"
+                        FontSize="14"
+                        Padding="0"
+                        Content="×"
+                        Click="OnCloseClick"/>
+            </Grid>
+
+            <!-- 原文（最多 3 行，灰色小字） -->
+            <TextBlock Grid.Row="1"
+                       x:Name="SourceText"
+                       Text=""
+                       FontSize="12"
+                       Foreground="#999999"
+                       TextWrapping="Wrap"
+                       MaxLines="3"
+                       TextTrimming="CharacterEllipsis"
+                       Margin="0,0,0,6"/>
+
+            <!-- 译文（白色加粗，大字） -->
+            <TextBlock Grid.Row="2"
+                       x:Name="TargetText"
+                       Text=""
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Foreground="White"
+                       TextWrapping="Wrap"
+                       MaxLines="6"
+                       LineHeight="20"/>
+
+            <!-- 加载 spinner / 操作按钮 -->
+            <Grid Grid.Row="3" Margin="0,8,0,0" ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Grid.Column="0"
+                           x:Name="StatusText"
+                           Text=""
+                           FontSize="10"
+                           Foreground="#666666"
+                           VerticalAlignment="Center"/>
+
+                <Button Grid.Column="1"
+                        x:Name="CopyButton"
+                        Classes="icon-btn"
+                        Content="复制"
+                        FontSize="11"
+                        Padding="10,4"
+                        Margin="0,0,4,0"
+                        IsVisible="False"
+                        Click="OnCopyClick"/>
+
+                <Button Grid.Column="2"
+                        x:Name="ExpandButton"
+                        Classes="icon-btn"
+                        Content="展开"
+                        FontSize="11"
+                        Padding="10,4"
+                        IsVisible="False"
+                        Click="OnExpandClick"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

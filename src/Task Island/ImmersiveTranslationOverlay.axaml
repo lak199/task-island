@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TaskIsland.ImmersiveTranslationOverlay"
+        Title="沉浸式翻译"
+        CanResize="False"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        WindowStartupLocation="Manual"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        SystemDecorations="None"
+        BorderThickness="0">
+
+    <!--
+        V41 沉浸式翻译覆盖层
+        · 全屏透明窗口，直接在原文字下方渲染译文
+        · 原生态，不新建独立翻译窗口
+        · 点击或按 ESC 关闭
+    -->
+    <Canvas x:Name="RootCanvas"
+            Background="Transparent"
+            PointerPressed="OnPointerPressed">
+    </Canvas>
+</Window>

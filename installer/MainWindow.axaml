@@ -1,0 +1,285 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:TaskIslandInstaller"
+        x:Class="TaskIslandInstaller.MainWindow"
+        Width="880" Height="620"
+        MinWidth="880" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        CanResize="True"
+        Title="Task Island 安装向导"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="0"
+        Background="Transparent"
+        TransparencyLevelHint="AcrylicBlur">
+
+    <!--
+        Task Island 安装向导主窗口（V41 深色玻璃态 + iOS 步骤指示器）
+        · 左侧：品牌区（深色磨砂 + 大 Logo + 版本号 + 4 大功能亮点）
+        · 右侧：向导内容区（玻璃态背景 + 步骤指示器 + 页面容器）
+        · 底部：上一步/下一步/取消 按钮
+    -->
+
+    <Window.Styles>
+        <Style Selector="Button.nav-button">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="28,0"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.nav-button.primary">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.nav-button.primary:pointerover">
+            <Setter Property="Background" Value="#33D4FF"/>
+        </Style>
+        <Style Selector="Button.nav-button.secondary">
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+        </Style>
+        <Style Selector="Button.nav-button.secondary:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+        </Style>
+        <Style Selector="Button.nav-button:disabled">
+            <Setter Property="Opacity" Value="0.4"/>
+        </Style>
+    </Window.Styles>
+
+    <Panel>
+        <!-- V53 修复：窗口磨砂底层（V53：把 WindowAcrylic 放进 Border 容器内，CornerRadius 用 0 让外层 Border 裁切，避免白角泄露）
+             · 原版 WindowAcrylic 直接放在 Panel 中，CornerRadius=20 在某些 Windows 版本上不能完全裁切到圆角范围内
+             · 左下角出现 1-2px 白色矩形（即"白角"）
+             · 修复：WindowAcrylic CornerRadius=0，让外层 Border CornerRadius=20+ClipToBounds=True 统一裁切 -->
+        <Border CornerRadius="20" ClipToBounds="True">
+            <ExperimentalAcrylicBorder x:Name="WindowAcrylic" IsHitTestVisible="False"
+                                       CornerRadius="0"
+                                       Material="{StaticResource WindowAcrylicMaterial}"/>
+        </Border>
+
+        <!-- 内容容器 -->
+        <Border CornerRadius="20" ClipToBounds="True" Background="Transparent">
+            <Grid ColumnDefinitions="280,*">
+
+                <!-- ═══ 左侧品牌区（深色玻璃态） ═══ -->
+                <!-- V53 修复：用 Border 容器统一裁切侧边栏圆角，避免白角泄露 -->
+                <Border Grid.Column="0">
+                    <Border CornerRadius="16,0,0,16" ClipToBounds="True">
+                        <Panel>
+                            <!-- 侧边栏磨砂底层（V53：CornerRadius=0 让外层 Border 裁切） -->
+                            <ExperimentalAcrylicBorder x:Name="SidebarAcrylic" IsHitTestVisible="False"
+                                                       CornerRadius="0"
+                                                       Material="{StaticResource SidebarAcrylicMaterial}"/>
+                            <!-- 半透明深色覆盖层（V53：同步用 Border 圆角裁切） -->
+                            <Border Background="#A01A1A22" CornerRadius="16,0,0,16"/>
+
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <!-- 顶部：Logo + 标题 -->
+                            <StackPanel Grid.Row="0" Margin="0,40,0,0" Spacing="14" HorizontalAlignment="Center">
+                                <Border Width="96" Height="96" CornerRadius="22" Background="#1C1C1E" BorderBrush="#2800D4FF" BorderThickness="1" BoxShadow="0 8 24 0 #3000D4FF">
+                                    <Image x:Name="AppIconImage"
+                                           Width="80" Height="80"
+                                           Stretch="Uniform"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Spacing="2" HorizontalAlignment="Center">
+                                    <TextBlock Text="Task Island" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" TextAlignment="Center"/>
+                                    <TextBlock Text="桌面效率工具 · v1.0" FontSize="12" Foreground="{DynamicResource SecondaryForegroundBrush}" TextAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- 中部：4 大功能亮点（V52 P1：去重 + 差异化展示） -->
+                            <StackPanel Grid.Row="1" Margin="22,32,22,0" Spacing="10">
+                                <TextBlock Text="核心亮点" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="6,0,0,2" Opacity="0.6"/>
+
+                                <!-- 1. 色轮展开 -->
+                                <Border Classes="card" Padding="14,10" Background="#1C1C1E" CornerRadius="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <Border Width="32" Height="32" CornerRadius="8" Background="#2000D4FF">
+                                            <Path Data="{StaticResource IconColorWheel}" Fill="#00D4FF" Stretch="Uniform" Margin="6" Width="20" Height="20"/>
+                                        </Border>
+                                        <StackPanel Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Text="色轮展开" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                                            <TextBlock Text="极简桌面效率" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 2. 沉浸式翻译 -->
+                                <Border Classes="card" Padding="14,10" Background="#1C1C1E" CornerRadius="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <Border Width="32" Height="32" CornerRadius="8" Background="#2000D4FF">
+                                            <Path Data="{StaticResource IconTranslate}" Fill="#00D4FF" Stretch="Uniform" Margin="6" Width="20" Height="20"/>
+                                        </Border>
+                                        <StackPanel Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Text="沉浸式翻译" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                                            <TextBlock Text="原文下方直接对照" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 3. V52 P1 新增：桌面分区磁贴（替代原"端口扫描防御"避免与"自动拦截扫描"重复） -->
+                                <Border Classes="card" Padding="14,10" Background="#1C1C1E" CornerRadius="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <Border Width="32" Height="32" CornerRadius="8" Background="#20A78BFA">
+                                            <Path Data="M3 5 L13 5 L13 11 L3 11 Z M15 5 L21 5 L21 11 L15 11 Z M3 13 L13 13 L13 19 L3 19 Z M15 13 L21 13 L21 19 L15 19 Z" Fill="#A78BFA" Stretch="Uniform" Margin="6" Width="20" Height="20"/>
+                                        </Border>
+                                        <StackPanel Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Text="桌面分区磁贴" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                                            <TextBlock Text="iOS 风格文件夹收纳" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 4. V52 P0：自动拦截 Kali 扫描（合并安全防御亮点，更专业） -->
+                                <Border Classes="card" Padding="14,10" Background="#1C1C1E" CornerRadius="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <Border Width="32" Height="32" CornerRadius="8" Background="#30FF6B6B">
+                                            <Path Data="{StaticResource IconShield}" Fill="#FF6B6B" Stretch="Uniform" Margin="6" Width="20" Height="20"/>
+                                        </Border>
+                                        <StackPanel Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Text="安全防御中心" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                                            <TextBlock Text="拦截 Nmap/Sqlmap/Hydra" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- 底部：版本与品牌（V52 P0：删除"TRAE AI 创造力大赛"字样） -->
+                            <StackPanel Grid.Row="2" Margin="0,0,0,24" Spacing="2" HorizontalAlignment="Center">
+                                <TextBlock Text="桌面效率工具 · 灵动功能岛" FontSize="10" Foreground="{DynamicResource CaptionBrush}" TextAlignment="Center" Opacity="0.5"/>
+                                <TextBlock Text="© 2026 Task Island Team" FontSize="9" Foreground="{DynamicResource CaptionBrush}" TextAlignment="Center" Opacity="0.4"/>
+                            </StackPanel>
+                        </Grid>
+                        </Panel>
+                    </Border>
+                </Border>
+
+                <!-- ═══ 右侧向导区 ═══ -->
+                <Border Grid.Column="1" Background="Transparent">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+                        <!-- 顶部：自定义标题栏（图标 + 标题 + 最小化/关闭） -->
+                        <Border Grid.Row="0" Height="44" Padding="40,0,24,0" Background="Transparent">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                    <Image x:Name="TitleBarIcon" Width="18" Height="18" Stretch="Uniform"/>
+                                    <TextBlock Text="Task Island 安装向导"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ForegroundBrush}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button Grid.Column="2"
+                                        x:Name="MinimizeButton"
+                                        Content="─"
+                                        FontSize="14"
+                                        Padding="10,4"
+                                        Background="Transparent"
+                                        Foreground="{DynamicResource ForegroundBrush}"
+                                        VerticalAlignment="Center"
+                                        Click="OnMinimizeClick"/>
+                                <Button Grid.Column="3"
+                                        x:Name="CloseButton"
+                                        Content="✕"
+                                        FontSize="14"
+                                        Padding="10,4"
+                                        Margin="4,0,0,0"
+                                        Background="Transparent"
+                                        Foreground="{DynamicResource ForegroundBrush}"
+                                        VerticalAlignment="Center"
+                                        Click="OnCloseClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 标题 + 步骤指示器 -->
+                        <Border Grid.Row="1" Padding="40,16,40,12">
+                            <StackPanel Spacing="14">
+                                <TextBlock x:Name="PageTitle"
+                                           Text="欢迎使用"
+                                           FontSize="22"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource ForegroundBrush}"/>
+                                <TextBlock x:Name="PageSubtitle"
+                                           Text="开始安装 Task Island"
+                                           FontSize="13"
+                                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+
+                                <!-- iOS 27 风格步骤指示器 -->
+                                <ItemsControl x:Name="StepIndicator" Margin="0,6,0,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.DataTemplates>
+                                        <DataTemplate DataType="local:StepItem">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <Border Width="28" Height="28" CornerRadius="14"
+                                                        Background="{Binding BadgeBackground}">
+                                                    <Panel>
+                                                        <TextBlock Text="{Binding Number}"
+                                                                   Foreground="{Binding BadgeForeground}"
+                                                                   FontSize="12" FontWeight="SemiBold"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   IsVisible="{Binding !IsCompleted}"/>
+                                                        <Path Data="M5 12 L10 17 L20 7"
+                                                              Stroke="{Binding BadgeForeground}"
+                                                              StrokeThickness="2.5" StrokeLineCap="Round" StrokeJoin="Round"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              IsVisible="{Binding IsCompleted}"/>
+                                                    </Panel>
+                                                </Border>
+                                                <Rectangle Width="36" Height="2" VerticalAlignment="Center"
+                                                           Fill="{Binding LineBrush}"
+                                                           IsVisible="{Binding ShowLine}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.DataTemplates>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 中部：页面容器 -->
+                        <Border Grid.Row="2" Margin="40,0" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="16" ClipToBounds="True" BoxShadow="0 4 24 0 #20000000">
+                            <ContentControl x:Name="PageHost" Background="Transparent"/>
+                        </Border>
+
+                        <!-- 底部：按钮 + 快捷键提示（第一阶段：分两行展示更清晰） -->
+                        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto,Auto" Margin="40,22">
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="提示：按 Alt+← 返回上一步，Alt+→ 进入下一步"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource CaptionBrush}"
+                                           Opacity="0.7"/>
+                                <TextBlock Text="随时按 Esc 取消安装"
+                                           FontSize="10"
+                                           Foreground="{DynamicResource CaptionBrush}"
+                                           Opacity="0.5"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="nav-button secondary"
+                                    x:Name="CancelButton"
+                                    Content="取消"
+                                    HorizontalAlignment="Left"
+                                    Click="OnCancelClick"/>
+                            <Button Grid.Column="2" Classes="nav-button secondary"
+                                    x:Name="BackButton"
+                                    Content="上一步"
+                                    Margin="12,0,0,0"
+                                    Click="OnBackClick"/>
+                            <Button Grid.Column="3" Classes="nav-button primary"
+                                    x:Name="NextButton"
+                                    Content="下一步"
+                                    Margin="12,0,0,0"
+                                    Click="OnNextClick"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Panel>
+</Window>

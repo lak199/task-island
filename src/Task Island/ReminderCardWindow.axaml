@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TaskIsland.ReminderCardWindow"
+        Title="日程提醒"
+        Width="300" Height="100"
+        CanResize="False"
+        Topmost="True"
+        ShowInTaskbar="False"
+        WindowStartupLocation="Manual"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        SystemDecorations="None"
+        BorderThickness="0">
+
+    <!--
+        M3 日程提醒卡片（V15 Windows DWM Acrylic 版）
+        · 使用 Windows DWM 原生 Acrylic，绕过 Avalonia ExperimentalAcrylicBorder 抓取桌面失败的问题
+        · 圆角 12，无多余边框
+    -->
+    <Border CornerRadius="12" ClipToBounds="True"
+            Background="Transparent"
+            BorderBrush="Transparent"
+            BorderThickness="0">
+        <Panel>
+            <ExperimentalAcrylicBorder x:Name="RootAcrylic" IsHitTestVisible="False" CornerRadius="12">
+                <ExperimentalAcrylicBorder.Material>
+                    <ExperimentalAcrylicMaterial BackgroundSource="Digger"
+                                                 TintColor="#000000"
+                                                 TintOpacity="0.02"
+                                                 MaterialOpacity="0.60"/>
+                </ExperimentalAcrylicBorder.Material>
+            </ExperimentalAcrylicBorder>
+
+            <!-- 内容 -->
+            <StackPanel Spacing="6" VerticalAlignment="Center" Margin="16">
+                <TextBlock Text="⏰ 日程提醒" FontSize="11" Foreground="Gray"/>
+                <TextBlock x:Name="TitleText" FontSize="14" FontWeight="SemiBold"
+                           Foreground="White" TextWrapping="Wrap"/>
+                <TextBlock x:Name="TimeText" FontSize="11" Foreground="#FFAAAAAA"/>
+            </StackPanel>
+        </Panel>
+    </Border>
+</Window>

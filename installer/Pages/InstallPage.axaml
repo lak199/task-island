@@ -1,0 +1,81 @@
+<local:InstallerPageBase xmlns="https://github.com/avaloniaui"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:local="clr-namespace:TaskIslandInstaller"
+                         x:Class="TaskIslandInstaller.InstallPage">
+    <!--
+        安装页（V52 P1 美化升级）
+        · 标题 22px（应用全局 .title 样式）
+        · 进度条：使用 App.axaml 定义的渐变 + 圆角 6 + 高度 6
+        · 状态文字加淡入淡出过渡动画
+        · 应用图标容器：青色光晕 BoxShadow（高端品牌感）
+    -->
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="32,24">
+        <StackPanel Grid.Row="0" Spacing="10">
+            <TextBlock Text="正在安装 Task Island"
+                       Classes="title"/>
+            <!-- 状态文字加淡入淡出过渡动画 -->
+            <TextBlock x:Name="StatusText"
+                       Text="准备安装..."
+                       FontSize="14"
+                       Foreground="{DynamicResource SecondaryForegroundBrush}">
+                <TextBlock.Transitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                    </Transitions>
+                </TextBlock.Transitions>
+            </TextBlock>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="16">
+            <!-- V52：应用图标容器放大到 80x80，BoxShadow 加宽增强发光感 -->
+            <Border Width="80" Height="80" CornerRadius="22"
+                    Background="{DynamicResource CardDarkerBrush}"
+                    BorderBrush="#4000D4FF" BorderThickness="1"
+                    BoxShadow="0 6 24 0 #3000D4FF">
+                <Image x:Name="AppIconImage"
+                       Width="64" Height="64"
+                       Stretch="Uniform"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+            </Border>
+
+            <!-- V52 进度条：使用全局 ProgressBar 样式（青色渐变 + 圆角 6） -->
+            <ProgressBar x:Name="InstallProgress"
+                         Height="6"
+                         Maximum="100"
+                         Value="0"
+                         IsIndeterminate="False"/>
+
+            <TextBlock x:Name="PercentText"
+                       Text="0%"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource AccentBrush}"
+                       HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- 实时安装日志（V52：边框 + 圆角 10 + 半透明深色背景） -->
+        <Border Grid.Row="2"
+                x:Name="LogBorder"
+                Background="{DynamicResource InputBackgroundBrush}"
+                BorderBrush="#0FFFFFFF" BorderThickness="1"
+                CornerRadius="10"
+                Padding="14,10"
+                Margin="0,16,0,12"
+                IsVisible="True">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="100">
+                <TextBlock x:Name="LogText"
+                           FontSize="11"
+                           Foreground="{DynamicResource BodyBrush}"
+                           TextWrapping="Wrap"
+                           LineHeight="18"/>
+            </ScrollViewer>
+        </Border>
+
+        <TextBlock Grid.Row="3"
+                   Text="安装过程中请勿关闭窗口"
+                   FontSize="11"
+                   Foreground="{DynamicResource CaptionBrush}"
+                   HorizontalAlignment="Center"/>
+    </Grid>
+</local:InstallerPageBase>

@@ -1,0 +1,210 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:TaskIsland"
+        x:Class="TaskIsland.TranslateOverlayWindow"
+        Title="Aura 翻译"
+        Width="800"
+        Height="180"
+        MinWidth="360"
+        MinHeight="120"
+        MaxHeight="520"
+        CanResize="True"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        SystemDecorations="None"
+        ShowInTaskbar="False"
+        BorderThickness="0">
+
+    <!--
+        Aura 翻译面板（V18 紧凑版）
+        · 参考沉浸式翻译 / Chrome 网页翻译：顶部浮动、双语对照、高度自适应
+        · 不再固定 800×500 大白板，内容少时自动收缩
+        · 最小化为顶部胶囊，显示"已翻译 X 处"
+    -->
+
+    <Border x:Name="RootBorder"
+            CornerRadius="16"
+            ClipToBounds="True"
+            Background="Transparent"
+            BorderBrush="Transparent"
+            BorderThickness="0"
+            PointerPressed="OnPointerPressed"
+            PointerMoved="OnPointerMoved"
+            PointerReleased="OnPointerReleased">
+
+        <Panel>
+            <ExperimentalAcrylicBorder x:Name="RootAcrylic" IsHitTestVisible="False" CornerRadius="16">
+                <ExperimentalAcrylicBorder.Material>
+                    <ExperimentalAcrylicMaterial BackgroundSource="Digger"
+                                                 TintColor="#0A0A0A"
+                                                 TintOpacity="0.18"
+                                                 MaterialOpacity="0.72"/>
+                </ExperimentalAcrylicBorder.Material>
+            </ExperimentalAcrylicBorder>
+
+            <Grid RowDefinitions="Auto,*,Auto">
+                <!-- 标题栏 / 胶囊状态栏 -->
+                <Grid Grid.Row="0"
+                      x:Name="HeaderPanel"
+                      Background="Transparent"
+                      PointerPressed="OnHeaderPressed"
+                      Height="40">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center">
+                        <Border Width="7" Height="7" CornerRadius="4" Background="{DynamicResource AccentBrush}"/>
+                        <TextBlock Text="Aura 翻译" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock x:Name="CountBadge"
+                                   Text=""
+                                   FontSize="11"
+                                   Foreground="#8E8E93"
+                                   VerticalAlignment="Center"
+                                   IsVisible="False"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                Spacing="4"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center">
+                        <Button x:Name="MinimizeBtn"
+                                Content="─"
+                                Width="26" Height="26"
+                                FontSize="14"
+                                Background="Transparent"
+                                Foreground="#8E8E93"
+                                CornerRadius="6"
+                                Padding="0"
+                                Click="OnMinimize"/>
+                        <Button x:Name="CloseBtn"
+                                Content="✕"
+                                Width="26" Height="26"
+                                FontSize="11"
+                                Background="Transparent"
+                                Foreground="#8E8E93"
+                                CornerRadius="6"
+                                Padding="0"
+                                Click="OnClose"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 结果内容区：紧凑双语对照 -->
+                <ScrollViewer Grid.Row="1"
+                              x:Name="ContentScroller"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              Padding="16,6,16,12">
+                    <ItemsControl x:Name="TranslationList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="local:TranslationItem">
+                                <Border Margin="0,0,0,8" Padding="10,8" CornerRadius="10" Background="#15FFFFFF">
+                                    <StackPanel Spacing="3">
+                                        <!-- 原文：小、灰、段落感 -->
+                                        <TextBlock Text="{Binding English}"
+                                                   FontSize="12"
+                                                   Foreground="#8E8E93"
+                                                   TextWrapping="Wrap"
+                                                   LineHeight="18"/>
+                                        <!-- 译文：正常大小、白色、紧跟原文 -->
+                                        <TextBlock Text="{Binding Chinese}"
+                                                   FontSize="13"
+                                                   Foreground="#FFFFFF"
+                                                   TextWrapping="Wrap"
+                                                   FontWeight="Medium"
+                                                   LineHeight="20"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- 空结果 / 错误提示 -->
+                <Grid Grid.Row="1"
+                      x:Name="EmptyPanel"
+                      IsVisible="False"
+                      Margin="16,6,16,12">
+                    <Border CornerRadius="10" Background="#15FFFFFF" Padding="12">
+                        <StackPanel Spacing="6" HorizontalAlignment="Center">
+                            <TextBlock x:Name="EmptyTitle"
+                                       Text="未识别到可翻译文本"
+                                       FontSize="13"
+                                       Foreground="White"
+                                       FontWeight="Medium"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="EmptySubtitle"
+                                       Text="请确保当前窗口包含英文内容，或尝试调整识别区域。"
+                                       FontSize="11"
+                                       Foreground="#8E8E93"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"/>
+                            <Button x:Name="RetryBtn"
+                                    Content="重试"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,4,0,0"
+                                    Background="{DynamicResource AccentBrush}"
+                                    Foreground="White"
+                                    CornerRadius="8"
+                                    Padding="16,4"
+                                    FontSize="12"
+                                    Click="OnRetry"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- 加载态覆盖层 -->
+                <Grid Grid.Row="1"
+                      x:Name="LoadingPanel"
+                      IsVisible="False"
+                      Background="#AA000000">
+                    <StackPanel HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="12">
+                        <Border x:Name="LoadingSpinner"
+                                Width="32"
+                                Height="32"
+                                CornerRadius="16"
+                                BorderThickness="3"
+                                BorderBrush="{DynamicResource AccentBrush}"
+                                Background="Transparent"/>
+
+                        <TextBlock x:Name="LoadingText"
+                                   Text="正在翻译..."
+                                   FontSize="12"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"/>
+
+                        <StackPanel Spacing="6" Width="180">
+                            <Border x:Name="ShimmerBar1" Height="10" CornerRadius="5" Background="#33FFFFFF"/>
+                            <Border x:Name="ShimmerBar2" Height="10" CornerRadius="5" Background="#33FFFFFF" Width="130"/>
+                            <Border x:Name="ShimmerBar3" Height="10" CornerRadius="5" Background="#33FFFFFF" Width="150"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 底部进度条 -->
+                <Grid Grid.Row="2" Height="2" Background="Transparent">
+                    <Border x:Name="RippleBorder"
+                            Height="2"
+                            Background="{DynamicResource AccentBrush}"
+                            CornerRadius="0"
+                            ClipToBounds="False">
+                        <Border.RenderTransform>
+                            <TranslateTransform X="-200"/>
+                        </Border.RenderTransform>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Panel>
+    </Border>
+</Window>

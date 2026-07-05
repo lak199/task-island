@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:TaskIsland"
+             x:Class="TaskIsland.SystemMonitorView"
+             x:DataType="vm:SystemMonitorViewModel"
+             Background="Transparent">
+
+    <!--
+        系统监控视图（V2 重构版）
+        · CPU / 内存 / 网络 三张玻璃态卡片，紧凑行式布局
+        · 数值右对齐 + 标签左对齐，进度条统一圆角
+        · 顶部紧凑标题
+    -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto"
+                  Padding="4,2,4,2">
+        <StackPanel Spacing="8">
+
+            <!-- 紧凑标题 -->
+            <TextBlock Text="实时性能"
+                       FontSize="11"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource AccentBrush}"
+                       Margin="2,0,2,2"/>
+
+            <!-- ═══ CPU 卡片 ═══ -->
+            <Border Classes="card" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="CPU 使用率" Classes="body"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1">
+                            <TextBlock Text="{Binding CpuUsage}" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF"/>
+                            <TextBlock Text="%" FontSize="13" Foreground="#8E8E93" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar Value="{Binding CpuUsage}" Maximum="100" Height="6">
+                        <ProgressBar.Foreground>
+                            <SolidColorBrush Color="{Binding CpuColor}"/>
+                        </ProgressBar.Foreground>
+                    </ProgressBar>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══ 内存卡片 ═══ -->
+            <Border Classes="card" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="1">
+                            <TextBlock Text="内存占用" Classes="body"/>
+                            <TextBlock Classes="caption">
+                                <Run Text="{Binding UsedMemoryGB}"/>
+                                <Run Text=" / "/>
+                                <Run Text="{Binding TotalMemoryGB}"/>
+                                <Run Text=" GB"/>
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1">
+                            <TextBlock Text="{Binding MemoryUsage}" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF"/>
+                            <TextBlock Text="%" FontSize="13" Foreground="#8E8E93" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar Value="{Binding MemoryUsage}" Maximum="100" Height="6">
+                        <ProgressBar.Foreground>
+                            <SolidColorBrush Color="{Binding MemoryColor}"/>
+                        </ProgressBar.Foreground>
+                    </ProgressBar>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══ 网络卡片：上下行双行 ═══ -->
+            <Border Classes="card" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="网络速度" Classes="body"/>
+
+                    <!-- 上传 -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <TextBlock Grid.Column="0" Text="↑ 上传" Classes="caption" VerticalAlignment="Center"/>
+                        <Border Grid.Column="1" Height="4" CornerRadius="2" Background="{DynamicResource GlassBackgroundBrush}" Margin="10,0"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1">
+                            <TextBlock Text="{Binding UploadSpeedKBps}" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                            <TextBlock Text=" KB/s" FontSize="11" Foreground="#8E8E93" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 下载 -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <TextBlock Grid.Column="0" Text="↓ 下载" Classes="caption" VerticalAlignment="Center"/>
+                        <Border Grid.Column="1" Height="4" CornerRadius="2" Background="{DynamicResource AccentBrushAlpha40}" Margin="10,0"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1">
+                            <TextBlock Text="{Binding DownloadSpeedKBps}" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                            <TextBlock Text=" KB/s" FontSize="11" Foreground="#8E8E93" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,70 @@
+<local:InstallerPageBase xmlns="https://github.com/avaloniaui"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:local="clr-namespace:TaskIslandInstaller"
+                         x:Class="TaskIslandInstaller.FinishPage">
+    <Grid Margin="28,20">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="24">
+            <!-- 第一阶段：成功图标加 0.6s 弹性放大动画（SpringEasing） -->
+            <Border Width="80" Height="80" CornerRadius="40" Background="{DynamicResource SuccessBrush}" BoxShadow="0 8 24 0 #2030D935">
+                <Border.RenderTransform>
+                    <ScaleTransform ScaleX="0" ScaleY="0"/>
+                </Border.RenderTransform>
+                <Border.Transitions>
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.6">
+                            <TransformOperationsTransition.Easing>
+                                <SplineEasing X1="0.1" Y1="0.9" X2="0.3" Y2="1.1"/>
+                            </TransformOperationsTransition.Easing>
+                        </TransformOperationsTransition>
+                    </Transitions>
+                </Border.Transitions>
+                <Path Data="{StaticResource IconCheck}"
+                      Width="40" Height="40"
+                      Stretch="Uniform"
+                      Stroke="#000000"
+                      StrokeThickness="4"
+                      StrokeLineCap="Round"
+                      StrokeJoin="Round"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"/>
+            </Border>
+
+            <StackPanel Spacing="10" HorizontalAlignment="Center">
+                <!-- V52 P1：标题用全局 .title 样式 22px -->
+                <TextBlock Text="安装完成"
+                           Classes="title"
+                           TextAlignment="Center"/>
+                <TextBlock x:Name="FinishDescription"
+                           Text="Task Island 已成功安装到您的电脑"
+                           FontSize="14"
+                           Foreground="{DynamicResource SecondaryForegroundBrush}"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxWidth="380"/>
+            </StackPanel>
+
+            <!-- 第一阶段：双按钮（立即启动 / 稍后手动启动）二选一清晰 -->
+            <StackPanel Spacing="10" HorizontalAlignment="Center">
+                <CheckBox x:Name="LaunchCheckBox"
+                          Content="安装完成后立即运行 Task Island"
+                          Foreground="{DynamicResource ForegroundBrush}"
+                          FontSize="12"
+                          IsChecked="True"
+                          HorizontalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock Text="安装位置：" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="InstallPathText"
+                               Text="C:\Users\..."
+                               FontSize="11"
+                               Foreground="{DynamicResource AccentBrush}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Content="打开安装目录"
+                        Classes="secondary"
+                        HorizontalAlignment="Center"
+                        Click="OnOpenFolderClick"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</local:InstallerPageBase>

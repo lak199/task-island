@@ -1,0 +1,134 @@
+<local:InstallerPageBase xmlns="https://github.com/avaloniaui"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:local="clr-namespace:TaskIslandInstaller"
+                         x:Class="TaskIslandInstaller.SettingsPage">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="22" Margin="32,24">
+            <!-- V52 P1：标题用全局 .title 样式 22px -->
+            <TextBlock Text="配置 Task Island"
+                       Classes="title"/>
+            <TextBlock Text="这些设置将在安装完成后立即生效，您也可以稍后在应用内更改。"
+                       Classes="subtitle"
+                       TextWrapping="Wrap"/>
+
+            <!-- 外观 -->
+            <Border Classes="card" Padding="18">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="外观" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+
+                    <!-- 深色/浅色模式 -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Grid.Column="0" Data="{StaticResource IconMoon}" Width="20" Height="20" Fill="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Margin="12,0">
+                            <TextBlock Text="深色模式" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="关闭后切换为浅色主题" FontSize="11" Foreground="{DynamicResource CaptionBrush}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="2" x:Name="DarkModeSwitch" IsChecked="True" Checked="OnDarkModeChanged" Unchecked="OnDarkModeChanged"/>
+                    </Grid>
+
+                    <!-- 透明度滑块 -->
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <Path Grid.Column="0" Data="{StaticResource IconPalette}" Width="20" Height="20" Fill="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Margin="12,0">
+                            <TextBlock Text="玻璃态透明度" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="0.3 几乎全透 → 0.9 强磨砂质感（实时预览）" FontSize="11" Foreground="{DynamicResource CaptionBrush}"/>
+                        </StackPanel>
+                        <Border Grid.Column="2" x:Name="OpacityPreview" Width="34" Height="22" CornerRadius="6" Background="#3CF5F5F5" Margin="0,0,8,0" VerticalAlignment="Center" BoxShadow="0 2 6 0 #20000000"/>
+                        <TextBlock Grid.Column="3" x:Name="OpacityValueText" Text="0.6" VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}" FontWeight="SemiBold" Width="28" TextAlignment="Right"/>
+                    </Grid>
+                    <Slider x:Name="OpacitySlider" Minimum="0.3" Maximum="0.9" Value="0.6" ValueChanged="OnOpacityChanged" TickFrequency="0.1"/>
+
+                    <!-- 强调色 -->
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="强调色" Foreground="{DynamicResource ForegroundBrush}"/>
+                        <StackPanel Orientation="Horizontal" Spacing="10" x:Name="ColorSwatches">
+                            <Border Width="28" Height="28" CornerRadius="14" Background="#00D4FF" Cursor="Hand" Tag="#00D4FF" PointerPressed="OnColorSwatchClick" BoxShadow="0 2 8 0 #2000D4FF"/>
+                            <Border Width="28" Height="28" CornerRadius="14" Background="#FF5E5E" Cursor="Hand" Tag="#FF5E5E" PointerPressed="OnColorSwatchClick"/>
+                            <Border Width="28" Height="28" CornerRadius="14" Background="#34C759" Cursor="Hand" Tag="#34C759" PointerPressed="OnColorSwatchClick"/>
+                            <Border Width="28" Height="28" CornerRadius="14" Background="#FF9500" Cursor="Hand" Tag="#FF9500" PointerPressed="OnColorSwatchClick"/>
+                            <Border Width="28" Height="28" CornerRadius="14" Background="#AF52DE" Cursor="Hand" Tag="#AF52DE" PointerPressed="OnColorSwatchClick"/>
+                            <Border Width="28" Height="28" CornerRadius="14" Background="#5856D6" Cursor="Hand" Tag="#5856D6" PointerPressed="OnColorSwatchClick"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 系统 -->
+            <Border Classes="card" Padding="18">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="系统" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Grid.Column="0" Data="{StaticResource IconDesktop}" Width="20" Height="20" Fill="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Margin="12,0">
+                            <TextBlock Text="开机自启动" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="登录 Windows 后自动运行 Task Island" FontSize="11" Foreground="{DynamicResource CaptionBrush}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="2" x:Name="AutoStartSwitch" IsChecked="False" Checked="OnAutoStartChanged" Unchecked="OnAutoStartChanged"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Grid.Column="0" Data="{StaticResource IconSend}" Width="20" Height="20" Fill="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Margin="12,0">
+                            <TextBlock Text="启用通知" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="允许 Task Island 显示提醒与告警弹窗" FontSize="11" Foreground="{DynamicResource CaptionBrush}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="2" x:Name="NotificationSwitch" IsChecked="True" Checked="OnNotificationChanged" Unchecked="OnNotificationChanged"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 第一阶段：删除 Aura 语音唤醒设置，改为"快速启动"提示卡片 -->
+            <Border Classes="card" Padding="18">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="快速启动" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Grid.Column="0" Data="{StaticResource IconAi}" Width="20" Height="20" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                            <TextBlock Text="Ctrl+K 唤起" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="Ctrl+K 唤起 + 点击任务岛两种方式" FontSize="11" Foreground="{DynamicResource CaptionBrush}"/>
+                        </StackPanel>
+                        <Border Grid.Column="2" Background="#2800D4FF" CornerRadius="8" Padding="10,4" VerticalAlignment="Center">
+                            <TextBlock Text="Ctrl + K" FontFamily="Consolas, Microsoft YaHei UI" FontSize="13" FontWeight="Bold" Foreground="#00D4FF"/>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 安全与优化 -->
+            <Border Classes="card" Padding="18">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="安全与优化" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Grid.Column="0" Data="{StaticResource IconShield}" Width="20" Height="20" Fill="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Margin="12,0">
+                            <TextBlock Text="广告拦截" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="自动识别并关闭常见广告窗口" FontSize="11" Foreground="{DynamicResource CaptionBrush}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="2" x:Name="AdBlockerSwitch" IsChecked="False" Checked="OnAdBlockerChanged" Unchecked="OnAdBlockerChanged"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Grid.Column="0" Data="{StaticResource IconStickyNote}" Width="20" Height="20" Fill="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Margin="12,0">
+                            <TextBlock Text="磁盘清理提醒" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="当垃圾文件超过阈值时提醒您清理" FontSize="11" Foreground="{DynamicResource CaptionBrush}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="2" x:Name="DiskCleanupSwitch" IsChecked="True" Checked="OnDiskCleanupChanged" Unchecked="OnDiskCleanupChanged"/>
+                    </Grid>
+
+                    <StackPanel Spacing="6" x:Name="DiskCleanupDetailPanel">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <TextBlock Grid.Column="0" Text="监控盘符" VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <ComboBox Grid.Column="1" x:Name="DriveLetterCombo" Width="80" HorizontalAlignment="Left" Margin="12,0,0,0" SelectionChanged="OnDriveLetterChanged" MaxDropDownHeight="320"/>
+                        </Grid>
+                        <TextBlock Text="清理阈值（GB）" Foreground="{DynamicResource ForegroundBrush}"/>
+                        <Slider x:Name="DiskThresholdSlider" Minimum="0.5" Maximum="10" Value="1" TickFrequency="0.5" ValueChanged="OnDiskThresholdChanged"/>
+                        <TextBlock x:Name="DiskThresholdText" Text="1.0 GB" FontSize="12" Foreground="{DynamicResource CaptionBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</local:InstallerPageBase>

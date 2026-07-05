@@ -1,0 +1,533 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:TaskIsland"
+             xmlns:semi="clr-namespace:Semi.Avalonia;assembly=Semi.Avalonia"
+             x:Class="TaskIsland.App"
+             RequestedThemeVariant="Dark">
+
+    <!--
+        全局样式定义（纯黑背景 + iOS 风格）
+        · 以 #000000 作为主背景，#1C1C1E 作为卡片/侧边栏背景
+        · 强调色 #00D4FF，文字层级分明
+        · 所有控件去除多余边框、阴影、渐变，保持干净通透
+    -->
+
+    <Application.Resources>
+        <!-- ═══════════════ 配色常量 ═══════════════ -->
+        <!-- 主背景：纯黑 -->
+        <Color x:Key="BackgroundColor">#000000</Color>
+        <!-- 卡片/侧边栏/输入框背景 -->
+        <Color x:Key="SidebarBackgroundColor">#14141A</Color>
+        <Color x:Key="CardBackgroundColor">#14141A</Color>
+        <Color x:Key="InputBackgroundColor">#0A0A0F</Color>
+        <!-- 主文字：纯白 -->
+        <Color x:Key="ForegroundColor">#FFFFFF</Color>
+        <!-- 副文字：iOS 系统灰 -->
+        <Color x:Key="SecondaryForegroundColor">#8E8E93</Color>
+        <!-- 正文文字：浅灰 -->
+        <Color x:Key="BodyColor">#CCCCCC</Color>
+        <!-- 小字：中灰 -->
+        <Color x:Key="CaptionColor">#999999</Color>
+        <!-- 强调色 -->
+        <Color x:Key="AccentColor">#00D4FF</Color>
+        <!-- 危险色 -->
+        <Color x:Key="DangerColor">#FF6B6B</Color>
+
+        <!-- ═══════════════ 画刷 ═══════════════ -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#00D4FF"/>
+        <!-- 强调色透明度变体：随主题色同步刷新（AccentHelper.ApplyAccent 会更新） -->
+        <SolidColorBrush x:Key="AccentBrushAlpha20" Color="#2000D4FF"/>
+        <SolidColorBrush x:Key="AccentBrushAlpha28" Color="#2800D4FF"/>
+        <SolidColorBrush x:Key="AccentBrushAlpha40" Color="#4000D4FF"/>
+        <SolidColorBrush x:Key="AccentBrushAlpha66" Color="#6600D4FF"/>
+        <!-- 玻璃态内容背景：透明度随设置滑块实时变化（默认 0.60 时 alpha≈43/59） -->
+        <SolidColorBrush x:Key="GlassBackgroundBrush" Color="#2B000000"/>
+        <SolidColorBrush x:Key="GlassDarkerBrush" Color="#3B000000"/>
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#000000"/>
+        <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#1C1C1E"/>
+        <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1C1C1E"/>
+        <SolidColorBrush x:Key="InputBackgroundBrush" Color="#000000"/>
+        <SolidColorBrush x:Key="ForegroundBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#8E8E93"/>
+        <SolidColorBrush x:Key="BodyBrush" Color="#CCCCCC"/>
+        <SolidColorBrush x:Key="CaptionBrush" Color="#999999"/>
+        <!-- 边框/分割线：完全透明 -->
+        <SolidColorBrush x:Key="BorderBrush" Color="Transparent"/>
+        <SolidColorBrush x:Key="DividerBrush" Color="Transparent"/>
+        <SolidColorBrush x:Key="HoverBrush" Color="#2C2C2E"/>
+        <SolidColorBrush x:Key="SidebarHoverBrush" Color="#2C2C2E"/>
+        <SolidColorBrush x:Key="PressedBrush" Color="#2000D4FF"/>
+        <SolidColorBrush x:Key="SelectedBrush" Color="#00D4FF"/>
+
+        <!-- 液态玻璃回退画刷（更通透） -->
+        <SolidColorBrush x:Key="AcrylicBackgroundBrush" Color="#B2000000"/>
+        <SolidColorBrush x:Key="AcrylicCardBrush" Color="#B214141A"/>
+        <SolidColorBrush x:Key="AcrylicInputBrush" Color="#B20A0A0F"/>
+
+        <!-- ═══════════════ 圆角值 ═══════════════ -->
+        <CornerRadius x:Key="WindowCornerRadius">20</CornerRadius>
+        <!-- 侧边栏圆角：12px -->
+        <CornerRadius x:Key="SidebarCornerRadius">12</CornerRadius>
+        <!-- 卡片圆角：12px -->
+        <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
+        <!-- 按钮圆角：10px -->
+        <CornerRadius x:Key="ButtonCornerRadius">10</CornerRadius>
+        <CornerRadius x:Key="InputCornerRadius">8</CornerRadius>
+        <CornerRadius x:Key="SidebarItemCornerRadius">8</CornerRadius>
+
+        <!-- V34 工具箱图标资源（SVG path data 直接内联，避免额外文件） -->
+        <StreamGeometry x:Key="IconCalculator">M6 2 H18 A2 2 0 0 1 20 4 V20 A2 2 0 0 1 18 22 H6 A2 2 0 0 1 4 20 V4 A2 2 0 0 1 6 2 Z M8 6 L16 6 M16 14 L16 18 M16 10h.01 M12 10h.01 M8 10h.01 M12 14h.01 M8 14h.01 M12 18h.01 M8 18h.01</StreamGeometry>
+        <StreamGeometry x:Key="IconLanguages">M5 8 L6 6 M4 14 L6 6 L8 3 M2 5 h12 M7 2 h1 M22 22 L17 12 L12 22 M14 18 h6</StreamGeometry>
+        <StreamGeometry x:Key="IconCpu">M12 20v2 M12 2v2 M17 20v2 M17 2v2 M2 12h2 M2 17h2 M2 7h2 M20 12h2 M20 17h2 M20 7h2 M7 20v2 M7 2v2 M6 4 H18 A2 2 0 0 1 20 6 V18 A2 2 0 0 1 18 20 H6 A2 2 0 0 1 4 18 V6 A2 2 0 0 1 6 4 Z M9 8 H15 A1 1 0 0 1 16 9 V15 A1 1 0 0 1 15 16 H9 A1 1 0 0 1 8 15 V9 A1 1 0 0 1 9 8 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconFolder">M3 7 a2 2 0 0 1 2-2 h4 l2 2 h8 a2 2 0 0 1 2 2 v9 a2 2 0 0 1-2 2 H5 a2 2 0 0 1-2-2 z</StreamGeometry>
+        <StreamGeometry x:Key="IconFile">M14 2 H6 a2 2 0 0 0-2 2 v16 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2-2 V8 z M14 2 v6 h6 M9 13 h6 M9 17 h6</StreamGeometry>
+        <StreamGeometry x:Key="IconAiSpark">M12 3 L13.5 8.5 L19 10 L13.5 11.5 L12 17 L10.5 11.5 L5 10 L10.5 8.5 z M19 4 L19.6 5.4 L21 6 L19.6 6.6 L19 8 L18.4 6.6 L17 6 L18.4 5.4 z M5 17 L5.6 18.4 L7 19 L5.6 19.6 L5 21 L4.4 19.6 L3 19 L4.4 18.4 z</StreamGeometry>
+
+        <!-- V9 切换到 Windows 11 亚克力风格：不再使用自建 LiquidGlass 控件
+             亚克力效果由 ExperimentalAcrylicBorder + TransparencyLevelHint=AcrylicBlur 提供 -->
+    </Application.Resources>
+
+    <Application.Styles>
+        <!-- 基础主题（保留作为回退） -->
+        <FluentTheme />
+        <!-- Semi.Avalonia 主题覆盖 -->
+        <semi:SemiTheme Locale="zh-CN" />
+
+        <!-- ═══ P0 Win10 性能优化：禁用全局面板 BoxShadow 默认值 ═══
+             · Win10 软渲染下，每个 Border 的 BoxShadow 都会导致额外的位图合成
+             · 性能档位（PerformanceManager）启用时，下方会动态覆盖 BoxShadow 属性
+             · 此处先全局清零，避免主题默认阴影拖性能
+             · V52 P0 修复：空字符串 "" 和 "none" 都不是有效 BoxShadow 值，会导致
+               XamlIlPopulate 崩溃（Setter value '' is not a valid value for property 'BoxShadow'）
+               改为完全透明的零偏移零模糊阴影（等效无阴影，但是合法值） -->
+        <Style Selector="Border">
+            <Setter Property="BoxShadow" Value="0 0 0 #00000000"/>
+        </Style>
+
+        <!-- ═══════════════ 纯黑 iOS 风格覆盖 ═══════════════ -->
+        <!--
+            设计原则：
+            · 纯黑背景 + 深灰卡片
+            · 无多余边框、阴影、渐变
+            · 层级清晰，留白充足
+        -->
+
+        <!-- ═══════════════ 字体规范 ═══════════════ -->
+
+        <!-- 默认文字使用正文字号与颜色 -->
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI Variable, Segoe UI, sans-serif"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#CCCCCC"/>
+        </Style>
+
+        <!-- 标题：16px 加粗，白色 -->
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <!-- 副标题：14px 半粗，系统灰 -->
+        <Style Selector="TextBlock.subtitle">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#8E8E93"/>
+        </Style>
+
+        <!-- 正文：13px 常规，浅灰 -->
+        <Style Selector="TextBlock.body">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Regular"/>
+            <Setter Property="Foreground" Value="#CCCCCC"/>
+        </Style>
+
+        <!-- 小字：11px 常规，灰色 -->
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Regular"/>
+            <Setter Property="Foreground" Value="#999999"/>
+        </Style>
+
+        <!-- V34 工具箱卡片样式（6 宫格） -->
+        <Style Selector="Border.tool-card">
+            <Setter Property="Background" Value="#3000D4FF"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,16"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="MinHeight" Value="120"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.tool-card:pointerover">
+            <Setter Property="Background" Value="#5000D4FF"/>
+            <Setter Property="RenderTransform" Value="scale(1.04)"/>
+        </Style>
+        <Style Selector="Border.tool-card:pressed">
+            <Setter Property="Background" Value="#7000D4FF"/>
+            <Setter Property="RenderTransform" Value="scale(0.98)"/>
+        </Style>
+
+        <!-- 工具卡片图标容器：圆形高斯模糊 -->
+        <Style Selector="Border.tool-icon">
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="Background" Value="#E61C1C1E"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Path.tool-icon-path">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="Stroke" Value="#00D4FF"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="StrokeLineCap" Value="Round"/>
+            <Setter Property="StrokeJoin" Value="Round"/>
+            <Setter Property="Fill" Value="Transparent"/>
+        </Style>
+
+        <!-- 工具卡片文字 -->
+        <Style Selector="TextBlock.tool-name">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.tool-desc">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#8E8E93"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- ═══════════════ 按钮规范 ═══════════════ -->
+
+        <!-- 默认按钮：磨砂玻璃背景 + 白色文字 + 圆角 10 + 弹簧缩放 -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI Variable, Segoe UI, sans-serif"/>
+            <Setter Property="Background" Value="{DynamicResource GlassDarkerBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.25"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <!-- 悬停：更亮的磨砂背景 + 放大 1.04（Q弹） -->
+        <Style Selector="Button:pointerover">
+            <Setter Property="Background" Value="#16FFFFFF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="RenderTransform" Value="scale(1.04)"/>
+        </Style>
+
+        <!-- 按下：青色磨砂遮罩 + 缩小 0.93（按压感） -->
+        <Style Selector="Button:pressed">
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha28}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="RenderTransform" Value="scale(0.93)"/>
+        </Style>
+
+        <!-- 强制 Button 模板内所有 Border 无边框 -->
+        <Style Selector="Button /template/ Border">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button:focus /template/ Border">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button:pointerover /template/ Border">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- 侧边栏菜单项：高度 40，圆角 8 -->
+        <Style Selector="Button.sidebar-item">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#CCCCCC"/>
+        </Style>
+
+        <!-- 侧边栏菜单项悬停 -->
+        <Style Selector="Button.sidebar-item:pointerover">
+            <Setter Property="Background" Value="#14FFFFFF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <!-- 侧边栏菜单项按下 -->
+        <Style Selector="Button.sidebar-item:pressed">
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha20}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+
+        <!-- 侧边栏菜单项选中态：青色背景 + 黑色文字 -->
+        <Style Selector="Button.sidebar-item.selected">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+
+        <!-- 侧边栏菜单项选中态悬停 -->
+        <Style Selector="Button.sidebar-item.selected:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+
+        <!-- 强调按钮：强调色背景 + 黑色文字（用于主要操作） -->
+        <Style Selector="Button.accent-btn">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.accent-btn:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha66}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.accent-btn:pressed">
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha40}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+
+        <!-- 图标按钮：透明背景 + 白色文字，用于小图标操作 -->
+        <Style Selector="Button.icon-btn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Button.icon-btn:pointerover">
+            <Setter Property="Background" Value="#0CFFFFFF"/>
+        </Style>
+
+        <!-- 危险按钮：透明背景 + 红色文字，用于删除/退出等破坏性操作 -->
+        <Style Selector="Button.danger-btn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FF6B6B"/>
+        </Style>
+        <Style Selector="Button.danger-btn:pointerover">
+            <Setter Property="Background" Value="#20FF6B6B"/>
+        </Style>
+        <Style Selector="Button.danger-btn:pressed">
+            <Setter Property="Background" Value="#30FF6B6B"/>
+        </Style>
+
+        <!-- 顶部高光：仅供主窗口保留，用于液态玻璃顶部光泽 -->
+        <Style Selector="Border.top-highlight">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Background" Value="#1AFFFFFF"/>
+        </Style>
+
+        <!-- ═══════════════ 卡片规范 ═══════════════ -->
+
+        <!-- 卡片：磨砂玻璃背景 + 12px 圆角 + 无边框 -->
+        <!-- V39：背景使用 GlassBackgroundBrush，跟随全局透明度滑块实时联动 -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource GlassBackgroundBrush}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+
+        <!-- 强制所有 Border 无边框（优先级覆盖主题默认）
+             · V52 P0 修复：BoxShadow "none" 非法，改为完全透明零偏移零模糊（等效无阴影） -->
+        <Style Selector="Border">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BoxShadow" Value="0 0 0 #00000000"/>
+        </Style>
+
+        <!-- 强制所有 Panel / Grid / StackPanel 背景透明，避免默认背景遮挡玻璃层 -->
+        <Style Selector="Panel">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Grid">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="StackPanel">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- 窗口级：无边框、无阴影、无最大化/最小化按钮默认边框 -->
+        <Style Selector="Window">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+
+        <!-- ═══════════════ 输入框规范 ═══════════════ -->
+
+        <!-- 文本框：磨砂玻璃背景，无边框 -->
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="{DynamicResource GlassDarkerBrush}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrushAlpha40}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI Variable, Segoe UI, sans-serif"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                    <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <!-- 文本框聚焦时增强玻璃效果 -->
+        <Style Selector="TextBox:focus">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Background" Value="#12FFFFFF"/>
+        </Style>
+
+        <!-- 强制 TextBox 模板内所有 Border 无边框 -->
+        <Style Selector="TextBox /template/ Border">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="TextBox:focus /template/ Border">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="TextBox:pointerover /template/ Border">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- ═══════════════ 进度条 / 滑块 / 滚动条 ═══════════════ -->
+
+        <!-- 进度条：玻璃态轨道 + 青色指示 -->
+        <Style Selector="ProgressBar">
+            <Setter Property="Background" Value="{DynamicResource GlassDarkerBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- 滑块：玻璃态轨道 + 青色滑块 -->
+        <Style Selector="Slider">
+            <Setter Property="Background" Value="{DynamicResource GlassDarkerBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- 滚动条：透明背景 + 玻璃态滑块 -->
+        <Style Selector="ScrollBar">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- 滚动条滑块 -->
+        <Style Selector="ScrollBar /template/ Thumb">
+            <Setter Property="Background" Value="{DynamicResource GlassDarkerBrush}"/>
+        </Style>
+
+        <!-- 滚动条滑块悬停 -->
+        <Style Selector="ScrollBar /template/ Thumb:pointerover">
+            <Setter Property="Background" Value="{DynamicResource GlassBackgroundBrush}"/>
+        </Style>
+
+        <!-- ═══════════════ 其他控件适配 ═══════════════ -->
+
+        <!-- 分割线与分隔条 -->
+        <Style Selector="Separator">
+            <Setter Property="Background" Value="#0FFFFFFF"/>
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+
+        <!-- 列表框：透明背景，无边框 -->
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- 列表项悬停：玻璃态背景 -->
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GlassDarkerBrush}"/>
+        </Style>
+
+        <!-- 列表项选中 -->
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+
+        <!--
+            ═══════════════ 关键: 所有 UserControl 撑满父容器 ═══════════════
+            · ContentControl 内的 UserControl 默认不会 Stretch
+            · 强制 HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+            · 解决"页面只显示上半部分 / 下半部分被裁剪"问题
+        -->
+        <Style Selector="UserControl">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+        </Style>
+
+        <!-- ContentControl 的 ContentPresenter 也撑满 -->
+        <Style Selector="ContentControl > ContentPresenter">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+        </Style>
+
+        <!--
+            ═══════════════ 全局统一圆角 + 内边距 ═══════════════
+            · Border.card 圆角 12px
+            · 卡片间距 12px
+        -->
+
+        <!-- 下拉框：玻璃态背景 + 无边框 -->
+        <Style Selector="ComboBox">
+            <Setter Property="Background" Value="{DynamicResource GlassDarkerBrush}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="10"/>
+        </Style>
+
+        <!-- 工具提示：玻璃态背景 + 无边框 -->
+        <Style Selector="ToolTip">
+            <Setter Property="Background" Value="{DynamicResource GlassBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="10"/>
+        </Style>
+
+        <!-- 强制内容容器默认背景透明，避免主题库给 ContentControl 加默认深灰背景遮挡玻璃层 -->
+        <Style Selector="ContentControl">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- 窗口背景：默认透明（让液态玻璃的极低不透明度白色能透出桌面）
+             注意：不去掉 Window 的全局样式是因为没有它的话，TextBlock 等控件找不到前景色 -->
+        <Style Selector="Window">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+    </Application.Styles>
+</Application>

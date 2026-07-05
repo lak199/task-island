@@ -1,0 +1,99 @@
+<local:InstallerPageBase xmlns="https://github.com/avaloniaui"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:local="clr-namespace:TaskIslandInstaller"
+                         x:Class="TaskIslandInstaller.PathPage">
+    <!--
+        路径选择页（V52 P1 美化升级）
+        · 标题用全局 .title 样式 22px
+        · 副标题 .subtitle 样式
+        · 分组小标题加字距
+        · 警告框：圆角 12 + 半透明边框
+    -->
+    <StackPanel Spacing="24" Margin="32,24">
+        <StackPanel Spacing="6">
+            <TextBlock Text="选择安装位置"
+                       Classes="title"/>
+            <TextBlock Text="选择程序的安装目录。默认安装到 Program Files 下。"
+                       Classes="subtitle"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <StackPanel Spacing="10">
+            <TextBlock Text="安装路径" Classes="caption" FontSize="12" FontWeight="SemiBold"/>
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBox x:Name="PathTextBox"
+                         Grid.Column="0"
+                         Height="40"
+                         Padding="14,0"
+                         VerticalContentAlignment="Center"
+                         Background="{DynamicResource InputBackgroundBrush}"
+                         Foreground="{DynamicResource ForegroundBrush}"
+                         CaretBrush="{DynamicResource AccentBrush}"
+                         BorderBrush="{DynamicResource HoverBrush}"
+                         BorderThickness="1"
+                         CornerRadius="10"
+                         FontSize="13"
+                         TextChanged="OnPathTextChanged"/>
+                <Button Grid.Column="1"
+                        Content="浏览..."
+                        Classes="secondary"
+                        Height="40"
+                        Padding="18,0"
+                        Margin="8,0,0,0"
+                        Click="OnBrowseClick"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,*">
+                <TextBlock Grid.Column="0"
+                           x:Name="DiskSpaceText"
+                           Text="需要约 200 MB 磁盘空间"
+                           FontSize="11"
+                           Foreground="{DynamicResource CaptionBrush}"/>
+                <TextBlock Grid.Column="1"
+                           x:Name="AvailableSpaceText"
+                           Text="可用空间：计算中..."
+                           FontSize="11"
+                           Foreground="{DynamicResource CaptionBrush}"
+                           HorizontalAlignment="Right"/>
+            </Grid>
+        </StackPanel>
+
+        <StackPanel Spacing="12">
+            <TextBlock Text="快捷方式" Classes="caption" FontSize="12" FontWeight="SemiBold"/>
+            <CheckBox x:Name="DesktopCheckBox"
+                      Content="创建桌面快捷方式"
+                      Foreground="{DynamicResource ForegroundBrush}"
+                      FontSize="13"
+                      IsChecked="True"
+                      Checked="OnShortcutChanged"
+                      Unchecked="OnShortcutChanged"/>
+            <CheckBox x:Name="StartMenuCheckBox"
+                      Content="创建开始菜单快捷方式"
+                      Foreground="{DynamicResource ForegroundBrush}"
+                      FontSize="13"
+                      IsChecked="True"
+                      Checked="OnShortcutChanged"
+                      Unchecked="OnShortcutChanged"/>
+        </StackPanel>
+
+        <Border x:Name="WarningBorder"
+                Background="{DynamicResource CardDarkerBrush}"
+                CornerRadius="12"
+                Padding="14,12"
+                BorderBrush="{DynamicResource WarningBrush}"
+                BorderThickness="1"
+                IsVisible="False">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Data="{StaticResource IconWarning}"
+                      Width="18" Height="18"
+                      Stretch="Uniform"
+                      Fill="{DynamicResource WarningBrush}"
+                      VerticalAlignment="Center"/>
+                <TextBlock x:Name="WarningText"
+                           FontSize="12"
+                           Foreground="{DynamicResource WarningBrush}"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</local:InstallerPageBase>

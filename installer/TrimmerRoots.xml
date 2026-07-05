@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- V1.0.0 IL Trimmer 根描述符：保留 Avalonia 反射密集的关键类型，避免 trim 后运行时崩溃 -->
+<linker>
+  <!-- 安装器自身：保留全部（体积小，反射用得多） -->
+  <assembly fullname="TaskIslandInstaller">
+    <type fullname="*" preserve="all"/>
+  </assembly>
+
+  <!-- Avalonia XAML 加载器：运行时反射加载 AXAML，必须全部保留 -->
+  <assembly fullname="Avalonia.Markup.Xaml">
+    <type fullname="*" preserve="all"/>
+  </assembly>
+
+  <!-- Avalonia 控件库：样式/控件/模板反射绑定 -->
+  <assembly fullname="Avalonia.Controls">
+    <type fullname="*" preserve="all"/>
+  </assembly>
+
+  <!-- Avalonia 基础：StyledElement/Visual 等数据绑定核心 -->
+  <assembly fullname="Avalonia.Base">
+    <type fullname="*" preserve="all"/>
+  </assembly>
+
+  <!-- Semi.Avalonia 主题：样式/控件模板反射 -->
+  <assembly fullname="Semi.Avalonia">
+    <type fullname="*" preserve="all"/>
+  </assembly>
+
+  <!-- SkiaSharp 渲染后端：native 互操作，不能 trim -->
+  <assembly fullname="Avalonia.Skia">
+    <type fullname="*" preserve="all"/>
+  </assembly>
+
+  <!-- Svg.Skia：运行时 SVG 图标渲染 -->
+  <assembly fullname="Svg.Skia">
+    <type fullname="*" preserve="all"/>
+  </assembly>
+</linker>

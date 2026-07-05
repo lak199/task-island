@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="TaskIsland.FenceManagerView"
+             Background="Transparent">
+    <!--
+        桌面分区管理内嵌视图（V3 网格式重构版）
+        · 参考 360 桌面助手"自动整理/分类归纳"的网格式布局
+        · 顶部标题 + 新建按钮 · 中间为分区网格卡片 · 底部提示
+        · 每个卡片使用全局 Border.card 磨砂玻璃材质，圆角 12px
+        · 卡片内部展示该分区下的文件图标网格
+    -->
+
+    <Grid Margin="4,2,4,2">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶部标题栏：左侧标题 + 右侧新建按钮 -->
+        <Grid Grid.Row="0" Margin="2,0,2,10" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Text="桌面分区" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Content="+ 新建" Classes="accent-btn" Padding="12,6" FontSize="12"
+                    Click="OnAddFence"/>
+        </Grid>
+
+        <!-- 分区网格：使用 ScrollViewer 承载，内部 WrapPanel 自适应排列卡片 -->
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="0,0,4,0">
+            <WrapPanel x:Name="FenceGridPanel"
+                       HorizontalAlignment="Stretch"
+                       VerticalAlignment="Top"/>
+        </ScrollViewer>
+
+        <!-- 底部提示 -->
+        <Border Grid.Row="2" Classes="card" Padding="12,9" Margin="0,8,0,0">
+            <TextBlock Classes="caption" TextWrapping="Wrap" LineHeight="16"
+                       Text="点击卡片打开对应分区窗口 · 右键卡片可编辑或删除 · 拖入文件自动归类到目标文件夹"/>
+        </Border>
+    </Grid>
+</UserControl>

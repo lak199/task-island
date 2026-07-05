@@ -1,0 +1,81 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- 目标框架 net10.0（用户系统仅安装 .NET 10 runtime，Avalonia 11.1 包基于 net8.0/netstandard2.0，可在 net10.0 上引用运行） -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <UseAvalonia>true</UseAvalonia>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- 项目重命名：NovaPanel → Task Island -->
+    <AssemblyName>TaskIsland</AssemblyName>
+    <RootNamespace>TaskIsland</RootNamespace>
+    <Product>Task Island</Product>
+    <PackageId>Task Island</PackageId>
+    <!-- 关闭 Avalonia telemetry -->
+    <AvaloniaTelemetry>false</AvaloniaTelemetry>
+    <NoWarn>$(NoWarn);NU1510;CA1416</NoWarn>
+    <!-- V44：应用图标（exe 嵌入，用户提供的多尺寸 ICO） -->
+    <ApplicationIcon>Assets\Icons\app-icon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- Windows 平台条件编译常量（用于 System.Speech 等仅 Windows 功能） -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
+  </PropertyGroup>
+
+  <!-- V36：性能优化（功能二需求 4） -->
+  <!-- · 启用工作站 GC（更短的 GC 暂停，适合桌面应用） -->
+  <!-- · 并发 GC（GC 期间应用线程不阻塞） -->
+  <!-- · 分层编译 + 分层 PGO（动态识别热点代码并优化） -->
+  <!-- · ReadyToRun（R2R 预编译，启动性能提升 30%+） -->
+  <PropertyGroup>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
+    <TieredCompilation>true</TieredCompilation>
+    <TieredPGO>true</TieredPGO>
+    <ReadyToRun>true</ReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Avalonia 11.1.0（稳定的 .NET 10 兼容版本） -->
+    <PackageReference Include="Avalonia" Version="11.1.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.1.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.1.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.1.0" />
+    <!-- Semi.Avalonia 11.1.0（兼容 Avalonia 11.1.x） -->
+    <PackageReference Include="Semi.Avalonia" Version="11.1.0" />
+
+    <!-- SVG 转位图：用于系统托盘/窗口图标 -->
+    <PackageReference Include="Svg.Skia" Version="2.0.0.2" />
+    <!-- V52 P0：精简 NuGet 包引用（AI 移除后留下的残留）
+         · 保留：NAudio（MediaService 系统音频监听，HeartbeatVisualizer 依赖）
+         · 移除：System.Speech / SayIt / whisper.net / System.Drawing.Common（AI/语音唤醒已下线）
+         · 移除后 self-contained 包体积预计从 172MB 降到 ~80MB
+    -->
+    <PackageReference Include="NAudio" Version="2.2.1" Condition="'$(OS)' == 'Windows_NT'" />
+    <!-- SharpPcap + PacketDotNet：端口扫描防御核心依赖 -->
+    <PackageReference Include="SharpPcap" Version="6.2.5" Condition="'$(OS)' == 'Windows_NT'" />
+    <PackageReference Include="PacketDotNet" Version="1.4.7" Condition="'$(OS)' == 'Windows_NT'" />
+  </ItemGroup>
+
+  <!-- 禁用 AvaloniaStats 遥测 Target -->
+  <Target Name="AvaloniaStats" />
+
+  <!-- 图标资源 -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\Icons\*.png" />
+    <!-- V44：用户提供的多尺寸 ICO，复制到输出目录供 IconHelper 运行时读取（托盘/窗口图标） -->
+    <Content Include="Assets\Icons\app-icon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- SVG 作为 fallback（ICO 缺失时由 IconHelper 渲染） -->
+    <Content Include="..\..\ICONS\icons\logo.svg" Link="Assets\app-icon.svg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- M7 应用商店数据：复制到输出目录 -->
+  <ItemGroup>
+    <None Update="apps.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,228 @@
+<local:InstallerPageBase xmlns="https://github.com/avaloniaui"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:local="clr-namespace:TaskIslandInstaller"
+                         x:Class="TaskIslandInstaller.WelcomePage">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,0,4">
+        <StackPanel Spacing="22" VerticalAlignment="Center" HorizontalAlignment="Stretch" MaxWidth="560">
+
+            <!-- 顶部图标 + 标题（V52 P1 美化：标题用全局 .title 样式 22px） -->
+            <StackPanel Spacing="10" HorizontalAlignment="Center">
+                <Border Width="72" Height="72" CornerRadius="20" Background="#1C1C1E" BorderBrush="#2800D4FF" BorderThickness="1" BoxShadow="0 8 24 0 #3000D4FF" HorizontalAlignment="Center">
+                    <Image x:Name="AppIconImage"
+                           Width="60" Height="60"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+                </Border>
+                <!-- V52 标题用全局 .title 样式（22px Bold） -->
+                <TextBlock Text="欢迎使用 Task Island"
+                           Classes="title"
+                           TextAlignment="Center"/>
+                <TextBlock Text="iOS 灵动岛风格的 Windows 桌面效率工具"
+                           FontSize="13"
+                           Foreground="{DynamicResource SecondaryForegroundBrush}"
+                           TextAlignment="Center"/>
+            </StackPanel>
+
+            <!-- 4 大功能亮点卡片网格（第一阶段：图标容器加呼吸动画） -->
+            <UniformGrid Columns="2" Rows="2" Margin="0,4" HorizontalAlignment="Center">
+                <Border Classes="card" Padding="16" Margin="4" Background="#1C1C1E" CornerRadius="14">
+                    <StackPanel Spacing="8">
+                        <Border Width="36" Height="36" CornerRadius="10" Background="#2000D4FF">
+                            <Border.Styles>
+                                <Style Selector="Border">
+                                    <Style.Animations>
+                                        <Animation Duration="0:0:2.4" IterationCount="Infinite">
+                                            <KeyFrame KeyTime="0:0:0">
+                                                <Setter Property="Opacity" Value="0.85"/>
+                                            </KeyFrame>
+                                            <KeyFrame KeyTime="0:0:1.2">
+                                                <Setter Property="Opacity" Value="1.0"/>
+                                            </KeyFrame>
+                                            <KeyFrame KeyTime="0:0:2.4">
+                                                <Setter Property="Opacity" Value="0.85"/>
+                                            </KeyFrame>
+                                        </Animation>
+                                    </Style.Animations>
+                                </Style>
+                            </Border.Styles>
+                            <Path Data="{StaticResource IconColorWheel}"
+                                  Width="22" Height="22"
+                                  Stretch="Uniform"
+                                  Fill="#00D4FF"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="色轮交互" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                        <TextBlock Text="0.3 秒触达任何工具，桌面效率拉满" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Classes="card" Padding="16" Margin="4" Background="#1C1C1E" CornerRadius="14">
+                    <StackPanel Spacing="8">
+                        <Border Width="36" Height="36" CornerRadius="10" Background="#2000D4FF">
+                            <Border.Styles>
+                                <Style Selector="Border">
+                                    <Style.Animations>
+                                        <Animation Duration="0:0:2.4" IterationCount="Infinite">
+                                            <KeyFrame KeyTime="0:0:0">
+                                                <Setter Property="Opacity" Value="0.85"/>
+                                            </KeyFrame>
+                                            <KeyFrame KeyTime="0:0:1.2">
+                                                <Setter Property="Opacity" Value="1.0"/>
+                                            </KeyFrame>
+                                            <KeyFrame KeyTime="0:0:2.4">
+                                                <Setter Property="Opacity" Value="0.85"/>
+                                            </KeyFrame>
+                                        </Animation>
+                                    </Style.Animations>
+                                </Style>
+                            </Border.Styles>
+                            <Path Data="{StaticResource IconAi}"
+                                  Width="22" Height="22"
+                                  Stretch="Uniform"
+                                  Fill="#00D4FF"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Nova AI" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                        <TextBlock Text="思考式 AI · 智能操作电脑" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Classes="card" Padding="16" Margin="4" Background="#1C1C1E" CornerRadius="14">
+                    <StackPanel Spacing="8">
+                        <Border Width="36" Height="36" CornerRadius="10" Background="#2000D4FF">
+                            <Border.Styles>
+                                <Style Selector="Border">
+                                    <Style.Animations>
+                                        <Animation Duration="0:0:2.4" IterationCount="Infinite">
+                                            <KeyFrame KeyTime="0:0:0">
+                                                <Setter Property="Opacity" Value="0.85"/>
+                                            </KeyFrame>
+                                            <KeyFrame KeyTime="0:0:1.2">
+                                                <Setter Property="Opacity" Value="1.0"/>
+                                            </KeyFrame>
+                                            <KeyFrame KeyTime="0:0:2.4">
+                                                <Setter Property="Opacity" Value="0.85"/>
+                                            </KeyFrame>
+                                        </Animation>
+                                    </Style.Animations>
+                                </Style>
+                            </Border.Styles>
+                            <Path Data="{StaticResource IconTranslate}"
+                                  Width="22" Height="22"
+                                  Stretch="Uniform"
+                                  Fill="#00D4FF"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="沉浸式翻译" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                        <TextBlock Text="原文下方直接对照，不开新窗口" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Classes="card" Padding="16" Margin="4" Background="#1C1C1E" CornerRadius="14">
+                    <StackPanel Spacing="8">
+                        <Border Width="36" Height="36" CornerRadius="10" Background="#2000D4FF">
+                            <Border.Styles>
+                                <Style Selector="Border">
+                                    <Style.Animations>
+                                        <Animation Duration="0:0:2.4" IterationCount="Infinite">
+                                            <KeyFrame KeyTime="0:0:0">
+                                                <Setter Property="Opacity" Value="0.85"/>
+                                            </KeyFrame>
+                                            <KeyFrame KeyTime="0:0:1.2">
+                                                <Setter Property="Opacity" Value="1.0"/>
+                                            </KeyFrame>
+                                            <KeyFrame KeyTime="0:0:2.4">
+                                                <Setter Property="Opacity" Value="0.85"/>
+                                            </KeyFrame>
+                                        </Animation>
+                                    </Style.Animations>
+                                </Style>
+                            </Border.Styles>
+                            <Path Data="{StaticResource IconShield}"
+                                  Width="22" Height="22"
+                                  Stretch="Uniform"
+                                  Fill="#00D4FF"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="端口扫描防御" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                        <TextBlock Text="自动识别 10+ 扫描工具并拦截" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- 系统要求清单（第一阶段：增加已检测本机标识） -->
+            <Border Classes="card" Padding="16" Background="#0C1C1C1E" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="12">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="系统要求" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Grid.Column="0" Text="操作系统" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="Windows 10 / 11 (x64)" FontSize="11" Foreground="{DynamicResource BodyBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="1" Text="✓" FontSize="12" Foreground="#30D935" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Grid.Column="0" Text="运行时" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text=".NET 10 Desktop（自动安装）" FontSize="11" Foreground="{DynamicResource BodyBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="1" Text="✓" FontSize="12" Foreground="#30D935" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Grid.Column="0" Text="磁盘空间" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="≈ 200 MB" FontSize="11" Foreground="{DynamicResource BodyBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="1" Text="✓" FontSize="12" Foreground="#30D935" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Grid.Column="0" Text="权限" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="用户级（无需管理员）" FontSize="11" Foreground="{DynamicResource BodyBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="1" Text="✓" FontSize="12" Foreground="#30D935" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- V53 P0：仅保留在线安装（删除离线安装 radio，强制网络下载） -->
+            <Border Classes="card" Padding="16" Background="#0C1C1C1E" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="12">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="安装方式" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                        <Border Grid.Column="1" Background="#1A00D4FF" CornerRadius="6" Padding="8,3">
+                            <TextBlock Text="仅在线安装" FontSize="10" FontWeight="SemiBold" Foreground="#00D4FF"/>
+                        </Border>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
+                        <Path Data="M12 2 C6.48 2 2 6.48 2 12 C2 17.52 6.48 22 12 22 C17.52 22 22 17.52 22 12 L22 13 C22 13.55 21.55 14 21 14 C20.45 14 20 13.55 20 13 L20 12 C20 7.58 16.42 4 12 4 C7.58 4 4 7.58 4 12 C4 16.42 7.58 20 12 20 C12.34 20 12.67 19.97 13 19.92 L13 17.91 C12.67 17.97 12.34 18 12 18 C8.69 18 6 15.31 6 12 C6 8.69 8.69 6 12 6 C15.31 6 18 8.69 18 12 L18 13 C18 14.65 19.35 16 21 16 C21.26 16 21.5 15.96 21.73 15.89 C21.39 19.38 18.37 22.13 14.77 22.45 C15.14 21.69 15.34 20.85 15.34 20 L15.34 17 C15.34 16.06 14.78 15.24 13.99 14.83 C14.01 14.67 14.04 14.5 14.04 14.34 C14.04 12.37 12.43 10.76 10.46 10.76 C8.5 10.76 6.88 12.37 6.88 14.34 C6.88 16.3 8.5 17.91 10.46 17.91 C10.95 17.91 11.41 17.79 11.82 17.59 C11.66 18.1 11.16 18.47 10.59 18.47 C9.85 18.47 9.25 17.87 9.25 17.13 C9.25 16.39 9.85 15.79 10.59 15.79 C11.33 15.79 11.93 16.39 11.93 17.13 C11.93 17.28 11.91 17.42 11.87 17.56"
+                              Fill="#00D4FF" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"/>
+                        <TextBlock Text="从 GitHub Releases 下载最新主程序（≈ 100 MB）" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="ModeHintText"
+                               Text="安装器会自动连接 GitHub 获取最新版本主程序并下载安装。下载速度取决于网络环境。&#x0a;若访问 GitHub 不稳定，可使用下方代理设置。"
+                               FontSize="11"
+                               Foreground="{DynamicResource CaptionBrush}"
+                               TextWrapping="Wrap"/>
+
+                    <!-- V53 P0：网络代理设置（解决国内访问 GitHub 不稳定） -->
+                    <CheckBox x:Name="ProxyCheckBox"
+                              Content="使用网络代理（国内访问 GitHub 加速）"
+                              FontSize="11"
+                              Margin="0,4,0,0"
+                              Foreground="{DynamicResource SecondaryForegroundBrush}"
+                              Checked="OnProxyChanged"
+                              Unchecked="OnProxyChanged"/>
+                    <TextBox x:Name="ProxyTextBox"
+                             Watermark="例如 http://127.0.0.1:7890"
+                             FontSize="11"
+                             Margin="20,4,0,0"
+                             IsEnabled="False"
+                             TextChanged="OnProxyTextChanged"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="点击「下一步」继续安装"
+                       FontSize="12"
+                       Foreground="{DynamicResource CaptionBrush}"
+                       TextAlignment="Center"
+                       Opacity="0.7"/>
+        </StackPanel>
+    </ScrollViewer>
+</local:InstallerPageBase>

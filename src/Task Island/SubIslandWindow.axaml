@@ -1,0 +1,160 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:TaskIsland"
+        x:Class="TaskIsland.SubIslandWindow"
+        Title="附属岛"
+
+        Width="50"
+        Height="44"
+        CanResize="False"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        SystemDecorations="None"
+        ShowInTaskbar="False"
+        IsVisible="False"
+        BorderThickness="0">
+
+    <!--
+        附属岛主窗口（V51 水平小圆圈版）
+        · 文件/应用以 32×32 正圆圈横向排列在任务岛旁边
+        · 整体窗口为细长胶囊形，尺寸小巧不遮挡桌面
+        · 图标居中、等比、无裁剪拉伸
+        · 拖拽文件到任务岛时触发水平展开的"细胞分裂"出现动画
+        · 无文件时完全隐藏
+    -->
+
+    <Window.Styles>
+        <!-- 单个圆形项容器：32×32 小圆圈 -->
+        <Style Selector="Border.app-circle">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Background" Value="#2AFFFFFF"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.app-circle:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha40}"/>
+            <Setter Property="RenderTransform" Value="scale(1.12)"/>
+        </Style>
+        <Style Selector="Border.app-circle:pressed">
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha66}"/>
+            <Setter Property="RenderTransform" Value="scale(0.94)"/>
+        </Style>
+
+        <!-- 文件关联图标：等比居中，不裁剪不拉伸 -->
+        <Style Selector="Image.app-icon-img">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+
+        <!-- 无图标时显示扩展名首字母 -->
+        <Style Selector="TextBlock.app-icon-fallback">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+
+        <!-- 固定标识：小圆点 -->
+        <Style Selector="Border.pin-dot">
+            <Setter Property="Width" Value="5"/>
+            <Setter Property="Height" Value="5"/>
+            <Setter Property="CornerRadius" Value="2.5"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="#30FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="0,1,1,0"/>
+        </Style>
+
+        <!-- 拖拽高亮覆盖层 -->
+        <Style Selector="Border.drop-overlay">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </Window.Styles>
+
+    <!-- 根容器：细长胶囊背景 -->
+    <Border x:Name="RootBorder"
+            CornerRadius="18"
+            ClipToBounds="True"
+            Background="Transparent"
+            BorderBrush="Transparent"
+            BorderThickness="0"
+            Padding="6,0"
+            DragDrop.AllowDrop="True"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch">
+        <Panel>
+            <!-- 拖拽高亮反馈 -->
+            <Border x:Name="DropOverlay"
+                    Classes="drop-overlay"
+                    IsHitTestVisible="False"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"/>
+
+            <!-- 图标横向排列 -->
+            <ItemsControl x:Name="IconsHost"
+                          Padding="0"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:DroppedFile">
+                        <Grid Width="32" Height="32"
+                              Tag="{Binding}"
+                              ToolTip.Tip="{Binding FilePath}"
+                              PointerPressed="OnIconPointerPressed"
+                              DoubleTapped="OnIconDoubleTapped">
+                            <!-- 圆形图标容器 -->
+                            <Border Classes="app-circle">
+                                <Panel>
+                                    <!-- 文件关联图标 -->
+                                    <Image Source="{Binding IconBitmap}"
+                                           Classes="app-icon-img"
+                                           IsVisible="{Binding IconBitmap, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                    <!-- 无图标时显示扩展名首字母 -->
+                                    <TextBlock Text="{Binding FilePath, Converter={x:Static vm:IconFallbackConverter.Instance}}"
+                                               Classes="app-icon-fallback"
+                                               IsVisible="{Binding IconBitmap, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                </Panel>
+                            </Border>
+                            <!-- 固定标记 -->
+                            <Border Classes="pin-dot"
+                                    IsVisible="{Binding IsPinned}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Panel>
+    </Border>
+</Window>

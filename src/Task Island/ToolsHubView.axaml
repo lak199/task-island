@@ -1,0 +1,182 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="TaskIsland.ToolsHubView">
+    <!--
+        工具箱页面（V35 重构版）
+        · 2 列横向卡片：图标在左，文字在右，紧凑且信息密度高
+        · 统一使用全局 Border.card 玻璃态样式（#08FFFFFF），不破坏磨砂质感
+        · 顶部紧凑标题 + 底部提示，中间 6 宫格自适应内容区高度
+    -->
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto"
+                  Padding="4,4,4,4">
+        <Grid RowDefinitions="Auto,*,Auto">
+
+            <!-- 顶部标题区：紧凑两行 -->
+            <StackPanel Grid.Row="0" Spacing="2" Margin="4,0,4,8">
+                <TextBlock Text="工具箱"
+                           FontSize="17"
+                           FontWeight="Bold"
+                           Foreground="#FFFFFF"/>
+                <TextBlock Text="6 个常用工具，一个岛全装下"
+                           FontSize="11"
+                           Foreground="#8E8E93"/>
+            </StackPanel>
+
+            <!-- 2 列 × 3 行 横向卡片网格：撑满中间区域 -->
+            <UniformGrid Grid.Row="1" Columns="2" Rows="3" Margin="0,0,0,8">
+
+                <!-- 卡片 1：Nova AI 助手 -->
+                <Border Classes="card tool-h" Tag="ai" PointerPressed="OnCardPressed">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0" Classes="tool-h-icon">
+                            <Path Data="{StaticResource IconAiSpark}" Classes="tool-h-path"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="Nova AI" Classes="tool-h-name"/>
+                            <TextBlock Text="智能对话" Classes="tool-h-desc"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 卡片 2：计算器 -->
+                <Border Classes="card tool-h" Tag="calculator" PointerPressed="OnCardPressed">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0" Classes="tool-h-icon">
+                            <Path Data="{StaticResource IconCalculator}" Classes="tool-h-path"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="计算器" Classes="tool-h-name"/>
+                            <TextBlock Text="数学运算" Classes="tool-h-desc"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 卡片 3：翻译 -->
+                <Border Classes="card tool-h" Tag="translator" PointerPressed="OnCardPressed">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0" Classes="tool-h-icon">
+                            <Path Data="{StaticResource IconLanguages}" Classes="tool-h-path"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="翻译" Classes="tool-h-name"/>
+                            <TextBlock Text="多语对照" Classes="tool-h-desc"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 卡片 4：系统监控 -->
+                <Border Classes="card tool-h" Tag="monitor" PointerPressed="OnCardPressed">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0" Classes="tool-h-icon">
+                            <Path Data="{StaticResource IconCpu}" Classes="tool-h-path"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="系统监控" Classes="tool-h-name"/>
+                            <TextBlock Text="CPU / 内存" Classes="tool-h-desc"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 卡片 5：桌面分区 -->
+                <Border Classes="card tool-h" Tag="fence" PointerPressed="OnCardPressed">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0" Classes="tool-h-icon">
+                            <Path Data="{StaticResource IconFolder}" Classes="tool-h-path"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="桌面分区" Classes="tool-h-name"/>
+                            <TextBlock Text="智能收纳" Classes="tool-h-desc"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 卡片 6：附属岛 -->
+                <Border Classes="card tool-h" Tag="subisland" PointerPressed="OnCardPressed">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0" Classes="tool-h-icon">
+                            <Path Data="{StaticResource IconFile}" Classes="tool-h-path"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="附属岛" Classes="tool-h-name"/>
+                            <TextBlock Text="文件暂存" Classes="tool-h-desc"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+            </UniformGrid>
+
+            <!-- 底部提示：玻璃态小卡片，紧凑两行 -->
+            <Border Grid.Row="2" Classes="card" Padding="12,10" Margin="0,0,0,0">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="快捷键提示"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock TextWrapping="Wrap"
+                               FontSize="11"
+                               Foreground="#C7C7CC"
+                               LineHeight="16"
+                               Text="点击卡片打开工具 · Ctrl+Alt+数字快速启动 · 拖文件到主岛自动暂存"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+
+    <UserControl.Styles>
+        <!-- 横向工具卡片：继承全局 Border.card 玻璃态，覆盖内边距与外边距 -->
+        <Style Selector="Border.tool-h">
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.tool-h:pointerover">
+            <Setter Property="Background" Value="#16FFFFFF"/>
+            <Setter Property="RenderTransform" Value="scale(1.03)"/>
+        </Style>
+        <Style Selector="Border.tool-h:pressed">
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha28}"/>
+            <Setter Property="RenderTransform" Value="scale(0.98)"/>
+        </Style>
+
+        <!-- 横向卡片图标容器：36×36 圆形玻璃 -->
+        <Style Selector="Border.tool-h-icon">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha20}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Path.tool-h-path">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="StrokeLineCap" Value="Round"/>
+            <Setter Property="StrokeJoin" Value="Round"/>
+            <Setter Property="Fill" Value="Transparent"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- 横向卡片文字 -->
+        <Style Selector="TextBlock.tool-h-name">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <Style Selector="TextBlock.tool-h-desc">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="Foreground" Value="#8E8E93"/>
+        </Style>
+    </UserControl.Styles>
+</UserControl>

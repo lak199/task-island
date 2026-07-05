@@ -1,0 +1,55 @@
+# ════════════════════════════════════════════════════════════
+# Task Island .gitignore
+# 防止构建产物、临时文件和 IDE 配置被纳入版本控制
+# ════════════════════════════════════════════════════════════
+
+# ── .NET 构建产物 ──
+bin/
+obj/
+publish/
+*.dll.config
+*.exe.config
+
+# ── 用户特定文件 ──
+*.user
+*.suo
+*.userprefs
+*.cache
+*.sln.docstates
+
+# ── 日志文件 ──
+*.log
+taskisland.log
+
+# ── 临时文件 ──
+*.tmp
+*.bak
+*.old
+*.swp
+*~
+
+# ── IDE 配置 ──
+.vscode/
+.trae/
+.uploads/
+.vs/
+.idea/
+
+# ── 调试符号（可选保留，按需注释） ──
+*.pdb
+
+# ── 压缩包（除最终发布包外） ──
+*.zip
+# 保留 ICONS 目录下的资源 zip
+!ICONS/**/*.zip
+# 保留最终安装器发布包
+!TaskIsland-Installer-v*.zip
+
+# ── 系统文件 ──
+Thumbs.db
+desktop.ini
+.DS_Store
+ehthumbs.db
+
+# ── 发布相关临时文件 ──
+TaskIsland-Release.zip

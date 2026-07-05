@@ -1,0 +1,463 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:TaskIsland"
+        xmlns:local="clr-namespace:TaskIsland"
+        x:Class="TaskIsland.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="任务岛"
+
+        Width="120"
+        Height="40"
+        CanResize="False"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        SystemDecorations="None"
+        ShowInTaskbar="False"
+        BorderThickness="0">
+
+
+
+    <!--
+        主窗口 - Nova 灵动岛模式（V9 Windows 11 亚克力版）
+        · 全部使用 Avalonia 官方 ExperimentalAcrylicBorder 实现 AcrylicBlur 毛玻璃
+        · 紧凑态（120×40）：Acrylic + 半透明深色 tint → Windows 11 亚克力胶囊
+        · 色轮态（640×440）：Acrylic + tint → 圆角亚克力面板
+        · 关键：TransparencyLevelHint="AcrylicBlur" 由 Windows DWM 提供毛玻璃
+                 tint 控制色调，圆角由外层 Border 的 CornerRadius + ClipToBounds 裁切
+    -->
+
+    <!-- 窗口级样式：卡片悬停弹簧 + iOS 风格侧边栏 -->
+    <Window.Styles>
+        <!-- ═══ 全局 Border.card：悬停微放大（弹簧）═══ -->
+        <Style Selector="Border.card">
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2"/>
+                    <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.card:pointerover">
+            <Setter Property="RenderTransform" Value="scale(1.02)"/>
+        </Style>
+
+        <!-- 侧边栏菜单项基础样式：40px 高、8px 圆角、左对齐、白色 14px 文字 -->
+        <Style Selector="Button.sidebar-item">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <!-- 悬停状态：深灰背景 -->
+        <Style Selector="Button.sidebar-item:pointerover">
+            <Setter Property="Background" Value="#2C2C2E"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <!-- 选中状态：强调色背景 + 黑色文字/图标 -->
+        <Style Selector="Button.sidebar-item.selected">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+        <Style Selector="Button.sidebar-item.selected:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+        </Style>
+        <!-- 图标与文字颜色跟随按钮 Foreground -->
+        <Style Selector="Button.sidebar-item TextBlock">
+            <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}"/>
+        </Style>
+    </Window.Styles>
+
+    <!--
+        主窗口：玻璃态背景层 + 内容层
+        · TransparencyLevelHint=Transparent 让窗口完全透明
+        · Windows DWM 原生 Acrylic 由 WindowsAcrylicHelper 设置，绕过 Avalonia ExperimentalAcrylicBorder 抓取桌面失败的问题
+        · 外层 Border 用 CornerRadius=20 + ClipToBounds=True 裁切圆角
+    -->
+    <Border CornerRadius="20"
+            ClipToBounds="True"
+            Background="Transparent"
+            UseLayoutRounding="True">
+        <Panel>
+            <!-- 内容层：承载所有模式。背景模糊由 Windows DWM 原生 Acrylic 提供，
+                 绕过 Avalonia ExperimentalAcrylicBorder 抓取桌面失败导致的泛白问题。 -->
+            <Panel x:Name="ContentRoot"
+                   HorizontalAlignment="Stretch"
+                   VerticalAlignment="Stretch">
+                <!-- ═══ V52：自动更新提示横幅（顶部贴边）═══
+                     · 默认 IsVisible=False
+                     · 任务岛任何态都能叠在上面（不切换状态）
+                     · 点 "立即更新" 下载，点 "×" 关闭 -->
+                <Border x:Name="UpdateBanner"
+                        IsVisible="False"
+                        IsHitTestVisible="True"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Top"
+                        Margin="0,0,0,0"
+                        Padding="14,10"
+                        Background="#F0A78BFA"
+                        BorderBrush="#A78BFA" BorderThickness="0,0,0,1"
+                        CornerRadius="0">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <!-- 左侧图标 -->
+                        <Border Grid.Column="0" Width="22" Height="22" CornerRadius="11" Background="#FFFFFF" VerticalAlignment="Center">
+                            <TextBlock Text="↑" FontSize="13" FontWeight="Bold" Foreground="#A78BFA" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <!-- 中间文字 -->
+                        <StackPanel Grid.Column="1" Margin="10,0,10,0" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Name="UpdateBannerTitle" Text="发现新版本 V1.1.0" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                            <TextBlock x:Name="UpdateBannerSubtitle" Text="点击右侧立即更新" FontSize="10" Foreground="#DCD0FF"/>
+                        </StackPanel>
+                        <!-- 更新按钮 -->
+                        <Button Grid.Column="2"
+                                x:Name="UpdateBannerActionBtn"
+                                Content="立即更新"
+                                Height="26"
+                                Padding="14,0"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="#A78BFA"
+                                Background="#FFFFFF"
+                                CornerRadius="13"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                VerticalAlignment="Center"
+                                Click="OnUpdateBannerActionClick"/>
+                        <!-- 关闭按钮 -->
+                        <Button Grid.Column="3"
+                                x:Name="UpdateBannerCloseBtn"
+                                Content="×"
+                                Width="26" Height="26"
+                                FontSize="16"
+                                Foreground="#FFFFFF"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                Margin="6,0,0,0"
+                                CornerRadius="13"
+                                Cursor="Hand"
+                                VerticalAlignment="Center"
+                                Click="OnUpdateBannerCloseClick"/>
+                    </Grid>
+                </Border>
+
+                <Grid HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch">
+                    <!-- ═══ 模式1：紧凑态（120×40 / 音乐态 260×40）═══ -->
+                    <Border x:Name="CompactMode"
+                            Background="Transparent"
+                            CornerRadius="20"
+                            ClipToBounds="True"
+                            BorderBrush="Transparent"
+                            BorderThickness="0"
+                            Opacity="1.0"
+                            PointerPressed="OnTopBarPressed">
+                        <Grid>
+                            <!-- 时间文字（无音乐时显示） -->
+                            <TextBlock x:Name="TimeText"
+                                       Text="{Binding Time}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                            <!-- 语音唤醒时显示音浪，替代时间（AI 功能已移除：AudioVisualizerControl 控件已删除） -->
+                            <!-- 音乐播放时显示：左音波 + 中歌词 + 右封面（260x40 宽布局） -->
+                            <Grid x:Name="MusicBar"
+                                  IsVisible="False"
+                                  Margin="6,0"
+                                  ColumnDefinitions="Auto,*,Auto">
+                                <!-- 左侧心跳音波（贝塞尔曲线） -->
+                                <local:HeartbeatVisualizer x:Name="MusicWave"
+                                                           Grid.Column="0"
+                                                           Width="22" Height="22"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,6,0"/>
+                                <!-- 中间歌词 / 歌曲信息 -->
+                                <TextBlock x:Name="MusicLyric"
+                                           Grid.Column="1"
+                                           Text="—— 暂无歌词 ——"
+                                           FontSize="12"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           TextWrapping="NoWrap"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Center"
+                                           MaxLines="1"
+                                           Margin="4,0"/>
+                                <!-- 右侧封面 -->
+                                <Border x:Name="MusicCover"
+                                        Grid.Column="2"
+                                        Width="28" Height="28"
+                                        CornerRadius="6"
+                                        Background="#0C000000"
+                                        BorderBrush="Transparent"
+                                        BorderThickness="0"
+                                        ClipToBounds="True"
+                                        VerticalAlignment="Center"
+                                        Margin="6,0,0,0">
+                                    <Image x:Name="MusicCoverImage"
+                                           Width="28" Height="28"
+                                           Stretch="UniformToFill"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- ═══ 模式2：AI 输入态（420×40）═══ -->
+                    <Border x:Name="InputMode"
+                            IsVisible="False"
+                            Padding="8,0"
+                            CornerRadius="20"
+                            ClipToBounds="True"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="0">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Grid.Column="0"
+                                     x:Name="AiInputBox"
+                                     Watermark="问 Aura 任何问题..."
+                                     FontSize="13"
+                                     Foreground="White"
+                                     VerticalAlignment="Center"
+                                     KeyDown="OnInputKeyDown"
+                                     GotFocus="OnAiInputBoxGotFocus"
+                                     InputMethod.IsInputMethodEnabled="True"/>
+                            <Button Grid.Column="1"
+                                    Content="➤"
+                                    Classes="accent-btn"
+                                    Padding="10,4"
+                                    FontSize="14"
+                                    VerticalAlignment="Center"
+                                    Margin="4,0,0,0"
+                                    Click="OnSendInput"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- ═══ 模式3：加载态（300×300）═══ -->
+                    <!-- 高级思考动画：动态粒子环绕效果 -->
+                    <Grid x:Name="LoadingMode" IsVisible="False">
+                        <StackPanel HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Spacing="20">
+                            <!-- 动态粒子思考动画 -->
+                            <local:ThinkingAnimationControl x:Name="ThinkingAnimation"
+                                                            Width="100" Height="100"/>
+                            <TextBlock Text="Aura 思考中..."
+                                       FontSize="13"
+                                       Foreground="#AAAAAA"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ═══ 模式4：结果态（自适应，最大500×400）═══ -->
+                    <Border x:Name="ResultMode"
+                            IsVisible="False"
+                            Padding="16,12"
+                            CornerRadius="16"
+                            ClipToBounds="True"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="0">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <!-- 标题栏 -->
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Aura"
+                                           FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentBrush}"/>
+                                <Button Grid.Column="1"
+                                        Content="✕"
+                                        Classes="icon-btn"
+                                        Padding="6,2"
+                                        FontSize="12"
+                                        Click="OnResultClose"/>
+                            </Grid>
+                            <!-- AI 回复内容（可滚动） -->
+                            <ScrollViewer Grid.Row="1"
+                                          x:Name="ResultScroller"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <TextBlock x:Name="ResultText"
+                                           FontSize="13"
+                                           Foreground="#CCCCCC"
+                                           TextWrapping="Wrap"/>
+                            </ScrollViewer>
+                            <!-- 底部输入框（二次输入） -->
+                            <Grid Grid.Row="2" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         x:Name="ResultInputBox"
+                                         Watermark="继续提问..."
+                                         FontSize="12"
+                                         Foreground="White"
+                                         VerticalAlignment="Center"
+                                         KeyDown="OnResultInputKeyDown"/>
+                                <Button Grid.Column="1"
+                                        Content="➤"
+                                        Classes="accent-btn"
+                                        Padding="10,4"
+                                        FontSize="12"
+                                        VerticalAlignment="Center"
+                                        Margin="4,0,0,0"
+                                        Click="OnSendResultInput"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- ═══ 模式 5.5：Nova 对话态（460×480）═══
+                         V37 iOS 27 风格：多轮对话 + 思考可视化 + 上下文卡片
+                         由 NovaConversationView 承载，外部仅作尺寸/可见性容器
+                         AI 功能已移除：NovaConversationView 控件已删除，节点保留为空白容器 -->
+                    <Grid x:Name="ConversationMode"
+                          IsVisible="False"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          ClipToBounds="True">
+                        <Border Margin="6"
+                                CornerRadius="20"
+                                ClipToBounds="True"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="0"/>
+                    </Grid>
+
+                    <!-- ═══ 模式5：色轮+内容分栏态（640×440）V50 卡包式 ═══
+                         左侧 200px 圆形玻璃色轮（无矩形容器边框，圆形色轮自身承载玻璃磨砂）
+                         右侧大片内容区（440×440），同时可见
+                         点击色轮图标 → 右侧内容同步切换（不互斥） -->
+                    <Grid x:Name="WheelMode"
+                          IsVisible="False"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- ── 左列：圆形玻璃色轮（无矩形容器，圆形玻璃由 ColorWheel 内部绘制）── -->
+                        <Grid x:Name="NeuralHubGrid"
+                              Grid.Column="0"
+                              IsVisible="True">
+                            <!-- V50：WheelPanel 改为透明 + 无背景，让 ColorWheel 内部的圆形玻璃直接显示 -->
+                            <Border x:Name="WheelPanel"
+                                    Margin="0"
+                                    CornerRadius="0"
+                                    Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="0"
+                                    Padding="0"
+                                    ClipToBounds="True">
+                                <!-- 圆形玻璃色轮：内部自带 184px 圆形玻璃背景 + 14 个图标沿圆周分布 -->
+                                <local:ColorWheelControl x:Name="Wheel"
+                                                         HorizontalAlignment="Stretch"
+                                                         VerticalAlignment="Stretch"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- ── 右列：应用内容（填充剩余空间，始终可见）── -->
+                        <Grid x:Name="AppContentGrid"
+                              Grid.Column="1"
+                              IsVisible="True">
+                            <Border x:Name="ContentBackground"
+                                    Margin="4,8,8,8"
+                                    CornerRadius="18"
+                                    Background="{DynamicResource GlassDarkerBrush}"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="0"
+                                    Padding="0">
+                                <Grid RowDefinitions="Auto,*">
+                                    <!-- 页面标题栏（分栏模式无需返回按钮，仅标题） -->
+                                    <Grid Grid.Row="0" Margin="16,10,16,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- 返回按钮：分栏模式隐藏（保留 x:Name 避免 cs null 引用） -->
+                                        <Border x:Name="BackButton"
+                                                Grid.Column="0"
+                                                Width="28" Height="28"
+                                                CornerRadius="14"
+                                                Background="{DynamicResource GlassBackgroundBrush}"
+                                                BorderBrush="Transparent"
+                                                BorderThickness="0"
+                                                IsVisible="False"
+                                                PointerPressed="OnBackButtonClick">
+                                            <TextBlock Text="‹"
+                                                       FontSize="20"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       IsHitTestVisible="False"/>
+                                        </Border>
+
+                                        <!-- 页面标题 -->
+                                        <TextBlock Grid.Column="1"
+                                                   x:Name="PageTitle"
+                                                   Text="首页"
+                                                   FontSize="16"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Grid>
+
+                                    <!-- 内容容器 -->
+                                    <Grid Grid.Row="1"
+                                          x:Name="ContentHostGrid"
+                                          Margin="12,0,12,16"
+                                          ClipToBounds="True">
+                                        <ContentControl x:Name="ContentHost"
+                                                        Background="Transparent"
+                                                        HorizontalAlignment="Stretch"
+                                                        VerticalAlignment="Stretch"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        VerticalContentAlignment="Stretch"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- 跨层光带占位（保留 x:Name 避免 cs null 引用，V49 不绘制） -->
+                        <Canvas IsHitTestVisible="False"
+                                Background="Transparent"
+                                Grid.ColumnSpan="2">
+                            <Path x:Name="LightBeam"
+                                  StrokeThickness="0"
+                                  Opacity="0"
+                                  IsHitTestVisible="False"
+                                  Data="M 0,0 L 1,1"/>
+                        </Canvas>
+                    </Grid>
+                </Grid>
+            </Panel>
+        </Panel>
+    </Border>
+</Window>

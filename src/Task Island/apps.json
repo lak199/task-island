@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "WPS Office",
+    "Description": "办公套件，文档/表格/演示",
+    "Icon": "📄",
+    "DownloadUrl": "https://www.wps.cn/product/wpslinux"
+  },
+  {
+    "Name": "微信",
+    "Description": "即时通讯，聊天/朋友圈",
+    "Icon": "💬",
+    "DownloadUrl": "https://linux.weixin.qq.com/"
+  },
+  {
+    "Name": "钉钉",
+    "Description": "企业协作，考勤/会议",
+    "Icon": "📌",
+    "DownloadUrl": "https://www.dingtalk.com/download"
+  },
+  {
+    "Name": "剪映",
+    "Description": "视频剪辑，一键成片",
+    "Icon": "🎬",
+    "DownloadUrl": "https://www.jianying.com/"
+  },
+  {
+    "Name": "7-Zip",
+    "Description": "压缩解压，开源免费",
+    "Icon": "🗜️",
+    "DownloadUrl": "https://www.7-zip.org/"
+  },
+  {
+    "Name": "腾讯会议",
+    "Description": "视频会议，远程协作",
+    "Icon": "🎥",
+    "DownloadUrl": "https://meeting.tencent.com/"
+  },
+  {
+    "Name": "百度网盘",
+    "Description": "云存储，文件同步分享",
+    "Icon": "☁️",
+    "DownloadUrl": "https://pan.baidu.com/"
+  },
+  {
+    "Name": "QQ",
+    "Description": "即时通讯，社交娱乐",
+    "Icon": "🐧",
+    "DownloadUrl": "https://im.qq.com/"
+  }
+]

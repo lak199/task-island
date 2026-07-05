@@ -1,0 +1,93 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:TaskIsland"
+        x:Class="TaskIsland.FenceWindow"
+        Title="桌面分区"
+        Width="200"
+        Height="150"
+        CanResize="False"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        SystemDecorations="None"
+        BorderThickness="0">
+
+    <!--
+        桌面分区窗口（V17 新增 — 智能桌面分区）
+        · 透明悬浮在桌面图标之上（Topmost）
+        · 半透明磨砂背景（与任务岛玻璃态风格一致）
+        · 圆角 12px
+        · 左上角显示分区名称（白色半透明文字）
+        · 右下角显示文件数量（灰色小字）
+        · 接受文件拖拽 → 自动移动到目标文件夹
+        · 可拖动重新定位
+    -->
+
+    <Border x:Name="RootBorder"
+            CornerRadius="12"
+            ClipToBounds="True"
+            Background="Transparent"
+            BorderBrush="Transparent"
+            BorderThickness="1.5"
+            DragDrop.AllowDrop="True">
+
+        <Panel>
+            <!-- 玻璃态磨砂背景层 -->
+            <ExperimentalAcrylicBorder x:Name="AcrylicLayer" IsHitTestVisible="False">
+                <ExperimentalAcrylicBorder.Material>
+                    <ExperimentalAcrylicMaterial BackgroundSource="Digger"
+                                                  TintColor="#000000"
+                                                  TintOpacity="0.0"
+                                                  MaterialOpacity="0.55"/>
+                </ExperimentalAcrylicBorder.Material>
+            </ExperimentalAcrylicBorder>
+
+            <!-- 主题色装饰条（顶部细线） -->
+            <Border x:Name="AccentBar"
+                    Height="3"
+                    VerticalAlignment="Top"
+                    CornerRadius="12,12,0,0"
+                    Opacity="0.8"/>
+
+            <!-- 拖拽高亮覆盖层 -->
+            <Border x:Name="DropHighlight"
+                    Background="#30FFFFFF"
+                    BorderBrush="White"
+                    BorderThickness="2"
+                    CornerRadius="12"
+                    IsVisible="False"
+                    IsHitTestVisible="False"/>
+
+            <!-- 内容层 -->
+            <Grid Margin="12">
+                <!-- 左上角：分区名称 -->
+                <StackPanel Orientation="Vertical"
+                            VerticalAlignment="Top"
+                            HorizontalAlignment="Left"
+                            Spacing="2">
+                    <TextBlock x:Name="FenceNameText"
+                               Text="分区名称"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="#E6FFFFFF"/>
+                    <TextBlock x:Name="FenceHintText"
+                               Text="拖入文件自动归类"
+                               FontSize="10"
+                               Foreground="#80FFFFFF"/>
+                </StackPanel>
+
+                <!-- 右下角：文件数量 -->
+                <TextBlock x:Name="FileCountText"
+                           Text="0 个文件"
+                           FontSize="10"
+                           Foreground="#99AAAAAA"
+                           VerticalAlignment="Bottom"
+                           HorizontalAlignment="Right"/>
+            </Grid>
+        </Panel>
+    </Border>
+</Window>

@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:TaskIsland"
+        x:Class="TaskIsland.FenceManagerWindow"
+        Title="桌面分区管理"
+        Width="460"
+        Height="520"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="CenterOwner"
+        Background="Transparent"
+        TransparencyLevelHint="AcrylicBlur"
+        TransparencyBackgroundFallback="Transparent"
+        BorderThickness="0">
+    <!--
+        桌面分区管理窗口（V40 重构）
+        · 复用 FenceManagerView 内嵌视图，避免与 MainWindow 中重复维护两份逻辑
+        · 透明背景 + 磨砂玻璃风格卡片
+        · 列出所有分区，支持新建/编辑/删除
+        · 与任务岛整体视觉风格一致
+    -->
+    <local:FenceManagerView/>
+</Window>

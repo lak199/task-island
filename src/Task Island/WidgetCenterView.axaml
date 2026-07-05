@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:TaskIsland"
+             x:Class="TaskIsland.WidgetCenterView"
+             x:DataType="vm:WidgetCenterViewModel"
+             Background="Transparent">
+
+    <!--
+        小组件中心（V2 重构版）
+        · 顶部分类筛选 · 下方组件网格（2 列自动换行）
+        · 组件卡片：图标 + 名称 + 描述 + 添加按钮，统一玻璃态
+    -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto"
+                  Padding="4,2,4,2">
+        <Grid Margin="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 类别筛选 -->
+            <ItemsControl Grid.Row="0" ItemsSource="{Binding Categories}" Margin="2,0,2,8" HorizontalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="x:String">
+                        <Button Content="{Binding}"
+                                Click="OnCategoryClick"
+                                Classes="chip"
+                                Margin="0,0,6,4"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- 小组件网格 -->
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding FilteredWidgets}" HorizontalAlignment="Center" MaxWidth="360">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:WidgetItem">
+                            <Border Classes="card" Margin="4" MinWidth="150" MaxWidth="170" Padding="12,12">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Border Grid.Column="0"
+                                                Width="32" Height="32"
+                                                CornerRadius="8"
+                                                Background="{DynamicResource AccentBrushAlpha20}"
+                                                VerticalAlignment="Center">
+                                            <Path Data="{Binding Icon}"
+                                                  Stroke="{DynamicResource AccentBrush}"
+                                                  StrokeThickness="2"
+                                                  StrokeLineCap="Round"
+                                                  StrokeJoin="Round"
+                                                  Stretch="Uniform"
+                                                  Width="16" Height="16"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                                   FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF"
+                                                   VerticalAlignment="Center" Margin="8,0,0,0"
+                                                   TextWrapping="Wrap"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding Description}"
+                                               Classes="caption"
+                                               TextWrapping="Wrap" MaxLines="2"
+                                               LineHeight="15"/>
+                                    <Button Content="+ 添加到桌面"
+                                            Classes="accent-btn"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            Padding="8,5"
+                                            FontSize="11"
+                                            Tag="{Binding}"
+                                            Click="OnAddToDesktopClick"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </ScrollViewer>
+
+    <UserControl.Styles>
+        <!-- 分类 chip：与 AppStore 一致，统一使用任务岛玻璃态材质 -->
+        <Style Selector="Button.chip">
+            <Setter Property="Background" Value="{DynamicResource GlassBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="#CCCCCC"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Button.chip:pointerover">
+            <Setter Property="Background" Value="{DynamicResource GlassDarkerBrush}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <Style Selector="Button.chip.selected">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Styles>
+</UserControl>

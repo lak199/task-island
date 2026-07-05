@@ -1,0 +1,191 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:TaskIsland"
+             x:Class="TaskIsland.CalculatorView"
+             x:DataType="vm:CalculatorViewModel"
+             Background="Transparent">
+
+    <!--
+        计算器界面（V3 重构版）
+        · 显示区：玻璃态深色卡片，表达式 + 结果双行，右对齐
+        · 按钮分组：数字(玻璃白) / 运算符(强调色文字) / 功能(灰) / 等号(强调色实心)
+        · 4×6 网格，0 跨两列，= 跨四列，紧凑填满内容区
+    -->
+    <UserControl.Styles>
+        <!-- 数字按钮：玻璃白底 + 白字 -->
+        <Style Selector="Button.num">
+            <Setter Property="Background" Value="#14FFFFFF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.num:pointerover">
+            <Setter Property="Background" Value="#22FFFFFF"/>
+        </Style>
+
+        <!-- 运算符按钮：强调色文字 + 略亮底 -->
+        <Style Selector="Button.op">
+            <Setter Property="Background" Value="#1AFFFFFF"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="Button.op:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha28}"/>
+        </Style>
+
+        <!-- 功能键（C / ⌫）：灰底浅字 -->
+        <Style Selector="Button.fn">
+            <Setter Property="Background" Value="#0AFFFFFF"/>
+            <Setter Property="Foreground" Value="#8E8E93"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.fn:pointerover">
+            <Setter Property="Background" Value="#18FFFFFF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <!-- 等号：强调色实心 + 黑字 -->
+        <Style Selector="Button.eq">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="Button.eq:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha66}"/>
+        </Style>
+
+        <!-- 所有按钮共用：圆角 + 弹性缩放 -->
+        <Style Selector="Button.k">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
+                    <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.k:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.93)"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid Margin="4,2,4,2">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>   <!-- 显示区 -->
+            <RowDefinition Height="*"/>      <!-- 按钮网格 -->
+        </Grid.RowDefinitions>
+
+        <!-- ═══ 显示区：玻璃态深色卡片 ═══ -->
+        <Border Grid.Row="0"
+                Classes="card"
+                Margin="0,0,0,6"
+                Padding="14,8">
+            <Grid RowDefinitions="Auto,*">
+                <!-- 表达式（辅助行） -->
+                <TextBlock Grid.Row="0"
+                           Text="{Binding Expression}"
+                           FontSize="11.5"
+                           Foreground="#8E8E93"
+                           HorizontalAlignment="Right"
+                           TextAlignment="Right"
+                           TextWrapping="NoWrap"
+                           TextTrimming="CharacterEllipsis"/>
+                <!-- 结果（主行） -->
+                <TextBlock Grid.Row="1"
+                           x:Name="ResultText"
+                           Text="{Binding Result}"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           Foreground="#FFFFFF"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           TextAlignment="Right"
+                           TextWrapping="NoWrap"
+                           TextTrimming="CharacterEllipsis">
+                    <TextBlock.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="FontSize" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+                        </Transitions>
+                    </TextBlock.Transitions>
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <!-- ═══ 按钮网格 4×6 ═══ -->
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 第一行：C、⌫、(、) -->
+            <Button Grid.Row="0" Grid.Column="0" Content="C"  Classes="k fn"
+                    Command="{Binding ClearCommand}"/>
+            <Button Grid.Row="0" Grid.Column="1" Content="⌫" Classes="k fn"
+                    Command="{Binding BackspaceCommand}"/>
+            <Button Grid.Row="0" Grid.Column="2" Content="(" Classes="k op"
+                    Command="{Binding InputCommand}" CommandParameter="("/>
+            <Button Grid.Row="0" Grid.Column="3" Content=")" Classes="k op"
+                    Command="{Binding InputCommand}" CommandParameter=")"/>
+
+            <!-- 第二行：7、8、9、÷ -->
+            <Button Grid.Row="1" Grid.Column="0" Content="7" Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="7"/>
+            <Button Grid.Row="1" Grid.Column="1" Content="8" Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="8"/>
+            <Button Grid.Row="1" Grid.Column="2" Content="9" Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="9"/>
+            <Button Grid.Row="1" Grid.Column="3" Content="÷" Classes="k op"
+                    Command="{Binding InputCommand}" CommandParameter="÷"/>
+
+            <!-- 第三行：4、5、6、× -->
+            <Button Grid.Row="2" Grid.Column="0" Content="4" Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="4"/>
+            <Button Grid.Row="2" Grid.Column="1" Content="5" Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="5"/>
+            <Button Grid.Row="2" Grid.Column="2" Content="6" Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="6"/>
+            <Button Grid.Row="2" Grid.Column="3" Content="×" Classes="k op"
+                    Command="{Binding InputCommand}" CommandParameter="×"/>
+
+            <!-- 第四行：1、2、3、- -->
+            <Button Grid.Row="3" Grid.Column="0" Content="1" Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="1"/>
+            <Button Grid.Row="3" Grid.Column="1" Content="2" Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="2"/>
+            <Button Grid.Row="3" Grid.Column="2" Content="3" Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="3"/>
+            <Button Grid.Row="3" Grid.Column="3" Content="-" Classes="k op"
+                    Command="{Binding InputCommand}" CommandParameter="-"/>
+
+            <!-- 第五行：0（跨两列）、.、+ -->
+            <Button Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Content="0" Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="0"/>
+            <Button Grid.Row="4" Grid.Column="2" Content="." Classes="k num"
+                    Command="{Binding InputCommand}" CommandParameter="."/>
+            <Button Grid.Row="4" Grid.Column="3" Content="+" Classes="k op"
+                    Command="{Binding InputCommand}" CommandParameter="+"/>
+
+            <!-- 第六行：= 占满整行 -->
+            <Button Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="4" Content="=" Classes="k eq"
+                    Command="{Binding EqualsCommand}"/>
+        </Grid>
+    </Grid>
+</UserControl>

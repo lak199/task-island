@@ -1,0 +1,323 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:TaskIsland"
+             x:Class="TaskIsland.SettingsView"
+             x:DataType="vm:SettingsViewModel"
+             Background="Transparent">
+
+    <!--
+        设置中心（V2 重构版）
+        · 统一玻璃态卡片 + 统一行内边距
+        · 分组小标题用强调色标签样式
+        · 安全与优化区块与整体风格统一
+    -->
+
+    <UserControl.Styles>
+        <!-- 色板按钮：圆形渐变色块 -->
+        <Style Selector="Button.swatch">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="CornerRadius" Value="17"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.swatch:pointerover">
+            <Setter Property="RenderTransform" Value="scale(1.1)"/>
+        </Style>
+        <Style Selector="Button.swatch:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.95)"/>
+        </Style>
+        <Style Selector="Button.swatch.selected">
+            <Setter Property="BorderBrush" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+
+        <!-- ToggleSwitch 紧凑 -->
+        <Style Selector="ToggleSwitch">
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+
+        <!-- 设置卡片：统一内边距 -->
+        <Style Selector="Border.row">
+            <Setter Property="Padding" Value="14,11"/>
+        </Style>
+
+        <!-- 分组小标题：强调色 + 小号字 -->
+        <Style Selector="TextBlock.section-label">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Margin" Value="4,0,0,2"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto"
+                  Padding="4,2,8,8">
+        <StackPanel Spacing="10">
+
+            <!-- ═══════════════ 外观 ═══════════════ -->
+            <TextBlock Text="外观" Classes="section-label"/>
+
+            <!-- 玻璃态透明度 -->
+            <Border Classes="card row">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="背景透明度" Classes="body"/>
+                        <TextBlock Grid.Column="1" Text="{Binding AcrylicOpacityText}" Classes="caption"/>
+                    </Grid>
+                    <Slider Minimum="0.3" Maximum="0.9"
+                            Value="{Binding AcrylicOpacity, Mode=TwoWay}"
+                            TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 主题模式 -->
+            <Border Classes="card row">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="1">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="主题模式" Classes="body"/>
+                            <TextBlock Text="Beta" FontSize="9.5" Foreground="#FF9500" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding IsDarkMode, Converter={x:Static vm:ThemeModeConverter.Instance}}"
+                                   Classes="caption"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsDarkMode}"
+                                  OnContent="" OffContent=""
+                                  VerticalAlignment="Center"
+                                  Click="OnThemeToggleClick"/>
+                </Grid>
+            </Border>
+
+            <!-- 强调色 -->
+            <Border Classes="card row">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="强调色" Classes="body"/>
+                    <StackPanel x:Name="SwatchPanel" Orientation="Horizontal" Spacing="4">
+                        <Button Classes="swatch selected" Tag="#00D4FF" Click="OnSwatchClick">
+                            <Button.Background>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                    <GradientStop Offset="0" Color="#00D4FF"/>
+                                    <GradientStop Offset="1" Color="#007AFF"/>
+                                </LinearGradientBrush>
+                            </Button.Background>
+                        </Button>
+                        <Button Classes="swatch" Tag="#FF6B6B" Click="OnSwatchClick">
+                            <Button.Background>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                    <GradientStop Offset="0" Color="#FF6B6B"/>
+                                    <GradientStop Offset="1" Color="#FF2D55"/>
+                                </LinearGradientBrush>
+                            </Button.Background>
+                        </Button>
+                        <Button Classes="swatch" Tag="#4CAF50" Click="OnSwatchClick">
+                            <Button.Background>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                    <GradientStop Offset="0" Color="#4CD964"/>
+                                    <GradientStop Offset="1" Color="#34C759"/>
+                                </LinearGradientBrush>
+                            </Button.Background>
+                        </Button>
+                        <Button Classes="swatch" Tag="#FFC107" Click="OnSwatchClick">
+                            <Button.Background>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                    <GradientStop Offset="0" Color="#FFCC00"/>
+                                    <GradientStop Offset="1" Color="#FF9500"/>
+                                </LinearGradientBrush>
+                            </Button.Background>
+                        </Button>
+                        <Button Classes="swatch" Tag="#9C27B0" Click="OnSwatchClick">
+                            <Button.Background>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                    <GradientStop Offset="0" Color="#AF52DE"/>
+                                    <GradientStop Offset="1" Color="#5856D6"/>
+                                </LinearGradientBrush>
+                            </Button.Background>
+                        </Button>
+                        <Button Classes="swatch" Tag="#FF9800" Click="OnSwatchClick">
+                            <Button.Background>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                    <GradientStop Offset="0" Color="#FF9500"/>
+                                    <GradientStop Offset="1" Color="#FF5E3A"/>
+                                </LinearGradientBrush>
+                            </Button.Background>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══════════════ 系统 ═══════════════ -->
+            <TextBlock Text="系统" Classes="section-label" Margin="0,4,0,0"/>
+
+            <Border Classes="card row">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="1">
+                        <TextBlock Text="开机自启动" Classes="body"/>
+                        <TextBlock Text="开机时自动运行任务岛" Classes="caption"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoStart}"
+                                  OnContent="" OffContent=""
+                                  VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Classes="card row">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="1">
+                        <TextBlock Text="通知开关" Classes="body"/>
+                        <TextBlock Text="开启时显示通知弹窗" Classes="caption"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotificationEnabled}"
+                                  OnContent="" OffContent=""
+                                  VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- ═══ V52：自动检测更新 ═══
+                 · 开关：默认开启，启动时检测 GitHub Releases 是否有新版本
+                 · 版本号：显示当前版本
+                 · 检测到新版本时，任务岛顶部出现横幅 -->
+            <Border Classes="card row">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="1">
+                        <TextBlock Text="自动检测更新" Classes="body"/>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+                            <TextBlock Text="当前版本" Classes="caption"/>
+                            <TextBlock Text="{Binding CurrentVersion}" Classes="caption" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="· 开启后启动时自动检查 GitHub Releases" Classes="caption"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUpdateEnabled}"
+                                  OnContent="" OffContent=""
+                                  VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- ═══════════════ Aura AI ═══════════════ -->
+            <TextBlock Text="Aura AI" Classes="section-label" Margin="0,4,0,0"/>
+
+            <Border Classes="card row">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="1">
+                        <TextBlock Text="AI 模型模式" Classes="body"/>
+                        <TextBlock Text="{Binding AiModelModeDisplay}" Classes="caption"/>
+                    </StackPanel>
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{x:Static vm:SettingsViewModel.AiModelModes}"
+                              SelectedItem="{Binding AiModelMode}"
+                              VerticalAlignment="Center"
+                              MinWidth="96"/>
+                </Grid>
+            </Border>
+
+            <!-- ═══════════════ 唤醒方式（第一阶段：仅 Ctrl+K） ═══════════════ -->
+            <TextBlock Text="唤醒方式" Classes="section-label" Margin="0,4,0,0"/>
+
+            <Border Classes="card row">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="1">
+                        <TextBlock Text="快捷键唤醒" Classes="body"/>
+                        <TextBlock Text="随时随地按 Ctrl+K 唤起 Nova 对话" Classes="caption"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="#2800D4FF" CornerRadius="8" Padding="10,4" VerticalAlignment="Center">
+                        <TextBlock Text="Ctrl + K" FontFamily="Consolas, Microsoft YaHei UI" FontSize="13" FontWeight="Bold" Foreground="#00D4FF"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Classes="card row">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="第一阶段已移除的功能" Classes="body"/>
+                    <TextBlock Text="• 语音唤醒（Nova / Nova Nova 等）" Classes="caption"/>
+                    <TextBlock Text="• 唤醒后全屏跑马灯/彩虹波纹动画" Classes="caption"/>
+                    <TextBlock Text="如需恢复语音唤醒，请等待第二阶段 Nova 智能重构" Classes="caption" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══════════════ 安全与优化 ═══════════════ -->
+            <TextBlock Text="安全与优化" Classes="section-label" Margin="0,4,0,0"/>
+
+            <Border Classes="card row">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="广告拦截、下载监控、C 盘清理统一管理"
+                               Classes="caption" TextWrapping="Wrap"/>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="广告拦截" Classes="body" VerticalAlignment="Center"/>
+                        <CheckBox Grid.Column="1" IsChecked="{Binding AdBlockerEnabled}" Cursor="Hand"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="下载进度监控" Classes="body" VerticalAlignment="Center"/>
+                        <CheckBox Grid.Column="1" IsChecked="{Binding DownloadMonitorEnabled}" Cursor="Hand"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2,0,0">
+                        <TextBlock Grid.Column="0" Text="磁盘清理" Classes="body" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="1" Text="{Binding DiskCleanupIntervalDays, Mode=TwoWay}"
+                                 Width="48" FontSize="12" Margin="10,0"
+                                 VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <TextBlock Text="天" Classes="body" VerticalAlignment="Center"/>
+                            <TextBlock Text="（0=关闭）" Classes="caption" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- V40：盘符与阈值设置 -->
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="0,2,0,0">
+                        <TextBlock Grid.Column="0" Text="监控盘符" Classes="body" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="1" Text="{Binding DiskCleanupDriveLetter, Mode=TwoWay}"
+                                 Width="36" FontSize="12" Margin="10,0,0,0"
+                                 VerticalAlignment="Center" HorizontalContentAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="超过" Classes="body" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        <TextBox Grid.Column="3" Text="{Binding DiskCleanupThresholdGb, Mode=TwoWay}"
+                                 Width="56" FontSize="12" Margin="6,0,0,0"
+                                 VerticalAlignment="Center" HorizontalContentAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="GB 才提醒" Classes="body" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    </Grid>
+
+                    <TextBlock Text="{Binding LastDiskCleanupAtText}" Classes="caption"/>
+
+                    <Button Content="打开安全中心 →"
+                            Classes="accent-btn"
+                            HorizontalAlignment="Left"
+                            Padding="14,7"
+                            FontSize="12"
+                            Margin="0,2,0,0"
+                            Click="OnOpenSecurityCenter"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══════════════ 提示 ═══════════════ -->
+            <TextBlock Text="提示" Classes="section-label" Margin="0,4,0,0"/>
+            <Border Classes="card row">
+                <TextBlock Text="透明度 0.30 几乎透明带轻微模糊，0.60 通透玻璃质感，0.90 强磨砂玻璃。拖动滑块所有窗口实时变化。"
+                           Classes="caption" TextWrapping="Wrap" LineHeight="17"/>
+            </Border>
+
+            <!-- 恢复 + 退出 -->
+            <Button Content="恢复出厂设置"
+                    Classes="sidebar-item"
+                    Margin="0,8,0,0"
+                    HorizontalAlignment="Stretch"
+                    Click="OnResetClick"/>
+
+            <Button Content="退出 Task Island"
+                    Classes="sidebar-item danger-btn"
+                    Margin="0,4,0,0"
+                    HorizontalAlignment="Stretch"
+                    Click="OnExitClick"/>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

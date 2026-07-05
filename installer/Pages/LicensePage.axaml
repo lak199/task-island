@@ -1,0 +1,37 @@
+<local:InstallerPageBase xmlns="https://github.com/avaloniaui"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:local="clr-namespace:TaskIslandInstaller"
+                         x:Class="TaskIslandInstaller.LicensePage">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="32,24">
+        <!-- V52 P1：标题用全局 .title 样式 22px -->
+        <TextBlock Grid.Row="0"
+                   Text="请仔细阅读以下《许可协议》和《隐私政策》"
+                   Classes="title"
+                   Margin="0,0,0,16"/>
+
+        <Border Grid.Row="1"
+                Background="{DynamicResource InputBackgroundBrush}"
+                CornerRadius="12"
+                Padding="16"
+                BorderBrush="#0FFFFFFF"
+                BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <TextBlock x:Name="AgreementText"
+                           TextWrapping="Wrap"
+                           FontSize="12"
+                           LineHeight="20"
+                           Foreground="{DynamicResource BodyBrush}"
+                           Text="正在加载协议内容..."/>
+            </ScrollViewer>
+        </Border>
+
+        <CheckBox Grid.Row="2"
+                  x:Name="AcceptCheckBox"
+                  Content="我已阅读并同意《Task Island 许可协议》和《隐私政策》"
+                  Foreground="{DynamicResource ForegroundBrush}"
+                  FontSize="13"
+                  Margin="0,16,0,0"
+                  Checked="OnCheckedChanged"
+                  Unchecked="OnCheckedChanged"/>
+    </Grid>
+</local:InstallerPageBase>

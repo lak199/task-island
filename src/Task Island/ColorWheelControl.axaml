@@ -1,0 +1,177 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="TaskIsland.ColorWheelControl"
+             Background="Transparent">
+
+    <!--
+        圆环形色轮（ColorWheelControl）- V51 深色玻璃色轮美化版
+        · 14 个功能沿完整圆环均匀分布（360°/N），选中项旋转到 12 点放大 1.3×
+        · 非选中项降低透明度 0.55，选中项 1.0 + 青色发光
+        · 玻璃轨道环 + 内发光 + 中心徽标，提升整体高级感
+        · 卡包式分栏：圆形色轮在左 200px 列，应用内容在右侧大片区域
+    -->
+
+    <UserControl.Styles>
+        <!-- 节点 Border：透明背景，仅承载内层 Grid + 图标 Path -->
+        <Style Selector="Border.arc-node">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.25"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.arc-node:pointerover">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+        <Style Selector="Border.arc-node">
+            <Setter Property="Opacity" Value="0.55"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- 容器：占满左列（200×440），内含圆形玻璃色轮 -->
+    <Grid x:Name="ArcDockGrid"
+          HorizontalAlignment="Stretch"
+          VerticalAlignment="Stretch"
+          Background="Transparent">
+
+        <!--
+            圆形玻璃磨砂背景（任务岛深色玻璃材质）
+            · 居中显示，直径 184px（200px 列 - 8×2 padding）
+            · 深色玻璃：#111111 径向渐变 + 青色细描边
+        -->
+        <Ellipse x:Name="GlassCircle"
+                 Width="184" Height="184"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 IsHitTestVisible="False">
+            <Ellipse.Fill>
+                <RadialGradientBrush GradientOrigin="50%,30%"
+                                     Center="50%,40%"
+                                     RadiusX="70%"
+                                     RadiusY="70%">
+                    <GradientStop Offset="0"   Color="#4A1C1C1E"/>
+                    <GradientStop Offset="0.5" Color="#30111111"/>
+                    <GradientStop Offset="1"   Color="#70000000"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+            <Ellipse.Stroke>
+                <SolidColorBrush Color="#5000D4FF"/>
+            </Ellipse.Stroke>
+            <Ellipse.StrokeThickness>1.2</Ellipse.StrokeThickness>
+        </Ellipse>
+
+        <!-- 内发光环：在玻璃圆内侧加一层更亮的边缘，增强立体感 -->
+        <Ellipse x:Name="GlassInnerGlow"
+                 Width="168" Height="168"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 IsHitTestVisible="False">
+            <Ellipse.Stroke>
+                <RadialGradientBrush GradientOrigin="50%,50%"
+                                     Center="50%,50%"
+                                     RadiusX="50%"
+                                     RadiusY="50%">
+                    <GradientStop Offset="0.85" Color="#0000D4FF"/>
+                    <GradientStop Offset="0.95" Color="#2000D4FF"/>
+                    <GradientStop Offset="1"   Color="#00000000"/>
+                </RadialGradientBrush>
+            </Ellipse.Stroke>
+            <Ellipse.StrokeThickness>2.5</Ellipse.StrokeThickness>
+        </Ellipse>
+
+        <!-- 图标轨道环：淡青色细圆环，标示图标运行轨道 -->
+        <Ellipse x:Name="OrbitRing"
+                 Width="148" Height="148"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 IsHitTestVisible="False"
+                 Stroke="#2000D4FF"
+                 StrokeThickness="0.8"
+                 Opacity="0.8"/>
+
+        <!-- 中心徽标：小光点（代表任务岛核心） -->
+        <Ellipse x:Name="CenterDot"
+                 Width="6" Height="6"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 IsHitTestVisible="False"
+                 Opacity="0.6">
+            <Ellipse.Fill>
+                <RadialGradientBrush GradientOrigin="50%,50%"
+                                     Center="50%,50%"
+                                     RadiusX="50%"
+                                     RadiusY="50%">
+                    <GradientStop Offset="0"   Color="#FF00D4FF"/>
+                    <GradientStop Offset="0.6" Color="#6000D4FF"/>
+                    <GradientStop Offset="1"   Color="#0000D4FF"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <!-- 固定层：选中底座（不随拖拽旋转，代码定位到选中项位置） -->
+        <Canvas x:Name="HaloCanvas"
+                Background="Transparent"
+                ZIndex="0"
+                IsHitTestVisible="False">
+
+            <!-- 中心呼吸光晕：选中项背后的青色光圈 -->
+            <Ellipse x:Name="CenterHalo"
+                     Width="56" Height="56"
+                     RenderTransformOrigin="0.5,0.5"
+                     IsHitTestVisible="False"
+                     Opacity="0.65">
+                <Ellipse.Fill>
+                    <RadialGradientBrush GradientOrigin="50%,50%"
+                                         Center="50%,50%"
+                                         RadiusX="50%"
+                                         RadiusY="50%">
+                        <GradientStop Offset="0"   Color="#E500D4FF"/>
+                        <GradientStop Offset="0.5" Color="#6000D4FF"/>
+                        <GradientStop Offset="1"   Color="#0000D4FF"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+                <Ellipse.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <!-- 选中项底座：选中位置的玻璃质感圆盘（高亮选中项背景） -->
+            <Ellipse x:Name="SelectedBase"
+                     Width="38" Height="38"
+                     RenderTransformOrigin="0.5,0.5"
+                     IsHitTestVisible="False"
+                     Fill="#6000D4FF"
+                     Stroke="#D000D4FF"
+                     StrokeThickness="1.2"
+                     Opacity="0"/>
+        </Canvas>
+
+        <!-- 节点层（Canvas，代码动态添加图标节点，拖拽时整体旋转） -->
+        <Canvas x:Name="IconsCanvas"
+                Background="Transparent"
+                ZIndex="1"/>
+
+        <!-- 选中标题提示（底部居中，显示当前选中功能名） -->
+        <Border x:Name="SelectedTitleBadge"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="0,0,0,16"
+                Padding="14,5"
+                CornerRadius="12"
+                Background="#A0111111"
+                BorderBrush="#5000D4FF"
+                BorderThickness="1"
+                IsHitTestVisible="False">
+            <TextBlock x:Name="SelectedTitleText"
+                       Text="首页"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="#FFFFFF"/>
+        </Border>
+    </Grid>
+</UserControl>

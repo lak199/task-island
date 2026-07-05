@@ -1,0 +1,182 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TaskIsland.PortScanNotificationWindow"
+        Title="端口扫描告警"
+        Width="380"
+        Height="172"
+        CanResize="False"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        SystemDecorations="None"
+        BorderThickness="0">
+
+    <!--
+        端口扫描告警通知窗口（V40 玻璃态磨砂版）
+        · 与任务岛主窗口统一使用 ExperimentalAcrylicBorder 磨砂玻璃材质
+        · 圆角 20px，跟随玻璃态透明度滑块实时联动
+        · 左侧红色告警图标区 + 右侧内容区
+        · 顶部倒计时进度条 + 入场淡入动画
+        · 弹出时左右抖动 4 次（强化紧迫感）
+    -->
+
+    <Window.Resources>
+        <!-- 红色强调色 -->
+        <SolidColorBrush x:Key="AlertAccent" Color="#FF453A"/>
+        <SolidColorBrush x:Key="AlertAccentLight" Color="#1AFF453A"/>
+
+        <!-- 左侧图标区渐变 -->
+        <LinearGradientBrush x:Key="AlertLeftPanelGradient" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#FFFF453A" Offset="0"/>
+            <GradientStop Color="#E6E0301D" Offset="0.6"/>
+            <GradientStop Color="#CCC02818" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- 顶部倒计时进度条渐变 -->
+        <LinearGradientBrush x:Key="AlertProgressGradient" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Color="#FFFF453A" Offset="0"/>
+            <GradientStop Color="#FFFFB340" Offset="0.5"/>
+            <GradientStop Color="#FFFF453A" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="Button.alert-btn">
+            <Setter Property="Padding" Value="16,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <!-- 次按钮：半透明白底 -->
+        <Style Selector="Button.alert-btn.secondary">
+            <Setter Property="Background" Value="#33FFFFFF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <Style Selector="Button.alert-btn.secondary:pointerover">
+            <Setter Property="Background" Value="#55FFFFFF"/>
+        </Style>
+        <!-- 主按钮：红色强调 -->
+        <Style Selector="Button.alert-btn.primary">
+            <Setter Property="Background" Value="{StaticResource AlertAccent}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.alert-btn.primary:pointerover">
+            <Setter Property="Background" Value="#FF6359"/>
+        </Style>
+    </Window.Styles>
+
+    <!-- 根 Border：圆角 20px，玻璃态磨砂背景 -->
+    <Border x:Name="RootBorder"
+            CornerRadius="20"
+            ClipToBounds="True"
+            Background="Transparent"
+            BorderBrush="{StaticResource AlertAccent}"
+            BorderThickness="1"
+            Opacity="0">
+        <Border.Transitions>
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut"/>
+            </Transitions>
+        </Border.Transitions>
+
+        <Panel>
+            <!-- 磨砂玻璃背景层（跟随设置联动） -->
+            <ExperimentalAcrylicBorder x:Name="RootAcrylic" IsHitTestVisible="False">
+                <ExperimentalAcrylicBorder.Material>
+                    <ExperimentalAcrylicMaterial BackgroundSource="Digger"
+                                                 TintColor="#1C1C1E"
+                                                 TintOpacity="0.25"
+                                                 MaterialOpacity="0.72"/>
+                </ExperimentalAcrylicBorder.Material>
+            </ExperimentalAcrylicBorder>
+
+            <!-- 顶部倒计时进度条 -->
+            <Border x:Name="ProgressBar"
+                    Height="2"
+                    VerticalAlignment="Top"
+                    HorizontalAlignment="Left"
+                    Background="{StaticResource AlertProgressGradient}"
+                    CornerRadius="0"
+                    Width="380"
+                    Opacity="0.9"/>
+
+            <!-- 内容区：左边图标 + 右边内容 -->
+            <Grid ColumnDefinitions="60,*">
+                <!-- 左侧红色渐变图标区 -->
+                <Border Grid.Column="0"
+                        Background="{StaticResource AlertLeftPanelGradient}"
+                        CornerRadius="20,0,0,20">
+                    <Panel>
+                        <!-- 盾牌图标 -->
+                        <TextBlock Text="🛡"
+                                   FontSize="30"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Opacity="0.98"/>
+                    </Panel>
+                </Border>
+
+                <!-- 右侧内容区 -->
+                <StackPanel Grid.Column="1"
+                            Margin="14,18,14,14"
+                            Spacing="6">
+                    <!-- 标题行 -->
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="⚠" FontSize="14" Foreground="{StaticResource AlertAccent}" VerticalAlignment="Center" FontWeight="Bold"/>
+                        <TextBlock Text="检测到端口扫描"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="White"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- IP 和端口数信息 -->
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+                        <TextBlock Text="来源：" FontSize="11" Foreground="#C7C7CC" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="IpText"
+                                   Text="—"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FF6B6B"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="·" FontSize="11" Foreground="#888888" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="PortCountText"
+                                   Text="—"
+                                   FontSize="11"
+                                   Foreground="#D1D1D6"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- 描述文本 -->
+                    <TextBlock x:Name="MessageText"
+                               Text="该设备正在尝试探测您的电脑端口。已自动封锁来源 IP，您的系统是安全的。"
+                               FontSize="11"
+                               Foreground="#E5E5EA"
+                               TextWrapping="Wrap"
+                               MaxWidth="280"
+                               LineHeight="16"/>
+
+                    <!-- 按钮行 -->
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8"
+                                HorizontalAlignment="Right"
+                                Margin="0,8,0,0">
+                        <Button Content="忽略"
+                                Classes="alert-btn secondary"
+                                Click="OnIgnore"/>
+                        <Button Content="查看详情"
+                                Classes="alert-btn primary"
+                                Click="OnViewDetails"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Panel>
+    </Border>
+</Window>

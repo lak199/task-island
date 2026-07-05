@@ -1,0 +1,156 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TaskIsland.FenceEditorWindow"
+        Title="分区编辑"
+        Width="420"
+        Height="560"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="CenterOwner"
+        Background="Transparent"
+        TransparencyLevelHint="AcrylicBlur"
+        TransparencyBackgroundFallback="Transparent"
+        BorderThickness="0">
+
+    <!--
+        分区编辑窗口（V40 重构）
+        · 新建/编辑桌面分区配置
+        · 透明背景 + 磨砂玻璃风格表单
+        · 与任务岛整体视觉风格一致
+    -->
+
+    <Window.Styles>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#CCCCCC"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style Selector="TextBox.field">
+            <Setter Property="Background" Value="{DynamicResource GlassDarkerBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style Selector="Button.btn">
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-primary">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        <Style Selector="Button.btn-primary:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AccentBrushAlpha66}"/>
+        </Style>
+        <Style Selector="Button.btn-secondary">
+            <Setter Property="Background" Value="{DynamicResource GlassBackgroundBrush}"/>
+        </Style>
+        <Style Selector="Button.btn-secondary:pointerover">
+            <Setter Property="Background" Value="{DynamicResource GlassDarkerBrush}"/>
+        </Style>
+        <Style Selector="Button.swatch">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.swatch.selected">
+            <Setter Property="BorderBrush" Value="White"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+    </Window.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20" Spacing="16">
+
+            <!-- 标题 -->
+            <TextBlock x:Name="TitleText"
+                       Text="新建分区"
+                       FontSize="18" FontWeight="Bold"
+                       Foreground="White"/>
+
+            <!-- 分区名称 -->
+            <StackPanel>
+                <TextBlock Text="分区名称" Classes="label"/>
+                <TextBox x:Name="NameBox" Classes="field" Watermark="如：图片归档"/>
+            </StackPanel>
+
+            <!-- 主题色 -->
+            <StackPanel>
+                <TextBlock Text="主题色" Classes="label"/>
+                <StackPanel x:Name="ColorPanel" Orientation="Horizontal"/>
+            </StackPanel>
+
+            <!-- 目标文件夹 -->
+            <StackPanel>
+                <TextBlock Text="目标文件夹" Classes="label"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="FolderBox" Grid.Column="0" Classes="field"
+                             Watermark="选择或输入文件夹路径"/>
+                    <Button x:Name="BrowseBtn" Grid.Column="1" Content="浏览…"
+                            Classes="btn btn-secondary" Margin="8,0,0,0"
+                            Click="OnBrowseFolder"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- 关联扩展名 -->
+            <StackPanel>
+                <TextBlock Text="关联扩展名" Classes="label"/>
+                <TextBox x:Name="ExtensionsBox" Classes="field"
+                         Watermark="如：.jpg .png .gif（留空表示接受所有文件）"/>
+                <TextBlock Text="多个扩展名用空格分隔，以 . 开头"
+                           FontSize="11" Foreground="#888888" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <!-- 尺寸 -->
+            <Grid ColumnDefinitions="*,16,*">
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="宽度" Classes="label"/>
+                    <TextBox x:Name="WidthBox" Classes="field" Watermark="200"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="高度" Classes="label"/>
+                    <TextBox x:Name="HeightBox" Classes="field" Watermark="150"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 位置 -->
+            <Grid ColumnDefinitions="*,16,*">
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="X 坐标" Classes="label"/>
+                    <TextBox x:Name="XBox" Classes="field" Watermark="100"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Y 坐标" Classes="label"/>
+                    <TextBox x:Name="YBox" Classes="field" Watermark="100"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 按钮 -->
+            <StackPanel Orientation="Horizontal"
+                        Spacing="10"
+                        HorizontalAlignment="Right"
+                        Margin="0,8,0,0">
+                <Button Content="取消" Classes="btn btn-secondary" Click="OnCancel"/>
+                <Button Content="保存" Classes="btn btn-primary" Click="OnSave"/>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</Window>
